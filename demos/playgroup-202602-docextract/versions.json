@@ -863,5 +863,41 @@
       "openrouter": 0.788,
       "v7": 0.833
     }
+  },
+  {
+    "stamp": "2026-12-15T1909Z",
+    "commit": "6683184e",
+    "iso": "2026-12-15T19:09:07Z",
+    "subject": "fix(playground): wire rateLimitBadge in Rankings; guard empty model name in rate-limit loader",
+    "file": "2026-12-15T1909Z-which-models-extracted-playground.html",
+    "size_kb": 1613,
+    "models": 141,
+    "f1": 141,
+    "tabs": [
+      "Rankings",
+      "Field Heatmap",
+      "Document Analysis",
+      "Error Breakdown",
+      "Deep Dive",
+      "Recommendations",
+      "Provider Analysis",
+      "Project Evolution"
+    ],
+    "docs": 11,
+    "providers": {
+      "cerebras": 2,
+      "openrouter": 46,
+      "doubleword": 48,
+      "google": 12,
+      "v7": 33
+    },
+    "tab_count": 8,
+    "avg_f1": {
+      "cerebras": 0.838,
+      "doubleword": 0.839,
+      "google": 0.94,
+      "openrouter": 0.788,
+      "v7": 0.833
+    }
   }
 ]
