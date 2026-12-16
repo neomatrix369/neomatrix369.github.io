@@ -82,12 +82,12 @@
     <div class="cta-row">
       <a class="button button--primary" href="../demos/doubleword-learning-hub/">Open the Doubleword learning hub</a>
       <a class="button" href="../demos/playgroup-202602-docextract/latest/">Open latest playground</a>
-      <a class="button" href="../demos/playgroup-202602-docextract/">All 29 snapshots</a>
+      <a class="button" href="../demos/playgroup-202602-docextract/">All 30 snapshots</a>
       <a class="button" href="https://github.com/neomatrix369/playgroup_202602_docextract" rel="noopener">View on GitHub</a>
       <a class="button" href="https://github.com/neomatrix369/playgroup_202602_docextract/blob/main/QUICKSTART.md" rel="noopener">QUICKSTART</a>
     </div>
 
-    <p class="snapshot">Results snapshot: <strong>2026-12-15</strong> · 141 scored runs · playground <code>2026-12-15T1909Z</code> (29 archived versions from git history)</p>
+    <p class="snapshot">Results snapshot: <strong>2026-12-16</strong> · 164 scored runs · playground <code>2026-12-16T1536Z</code> (30 archived versions from git history)</p>
 
     <h2>Who is this for?</h2>
     <ul>
@@ -100,7 +100,7 @@
     <h2>Key findings</h2>
     <p>
       Provider aggregates match <code>python score.py</code> over every <code>data/*_dev_extracted__*.tsv</code> file on
-      <strong>2026-12-15</strong>: <strong>141</strong> scored runs
+      <strong>2026-12-16</strong>: <strong>164</strong> scored runs
       (46 OpenRouter, 48 Doubleword, 33 V7 Go). Registries: 39 OpenRouter keys, 36 Doubleword models, 32 V7 keys.
     </p>
 
@@ -142,7 +142,7 @@
             <td class="num">0.946</td>
             <td>gemini-3-pro</td>
             <td class="num">59.9/85 (71%)</td>
-            <td class="num">832s</td>
+            <td class="num">694s</td>
             <td class="num">$0.158</td>
           </tr>
           <tr>
@@ -184,18 +184,18 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td class="num">1</td><td>dw-muse-spark-open</td><td>Doubleword</td><td class="num">0.948</td><td class="num">0.975</td><td class="num">0.922</td><td class="num">78.4/85</td></tr>
-          <tr><td class="num">2</td><td>cerebras-qwen-3.8-27b</td><td>cerebras</td><td class="num">0.947</td><td class="num">0.975</td><td class="num">0.921</td><td class="num">78.3/85</td></tr>
-          <tr><td class="num">3</td><td>dw-deepseek-v4-pro-0813</td><td>Doubleword</td><td class="num">0.947</td><td class="num">0.975</td><td class="num">0.920</td><td class="num">78.2/85</td></tr>
-          <tr><td class="num">4</td><td>gemini-3-pro</td><td>OpenRouter</td><td class="num">0.946</td><td class="num">0.975</td><td class="num">0.918</td><td class="num">78.1/85</td></tr>
-          <tr><td class="num">5</td><td>kimi-k3</td><td>OpenRouter</td><td class="num">0.944</td><td class="num">0.975</td><td class="num">0.916</td><td class="num">77.8/85</td></tr>
+          <tr><td class="num">1</td><td>nebius-zai-org__GLM-5.2</td><td>nebius</td><td class="num">0.952</td><td class="num">0.975</td><td class="num">0.929</td><td class="num">79.0/85</td></tr>
+          <tr><td class="num">2</td><td>nebius-Qwen__Qwen3.8-27B</td><td>nebius</td><td class="num">0.949</td><td class="num">0.975</td><td class="num">0.923</td><td class="num">78.5/85</td></tr>
+          <tr><td class="num">3</td><td>dw-muse-spark-open</td><td>Doubleword</td><td class="num">0.948</td><td class="num">0.975</td><td class="num">0.922</td><td class="num">78.4/85</td></tr>
+          <tr><td class="num">4</td><td>nebius-meta-models__muse-spark-open</td><td>nebius</td><td class="num">0.948</td><td class="num">0.975</td><td class="num">0.922</td><td class="num">78.4/85</td></tr>
+          <tr><td class="num">5</td><td>nebius-thinkingmachines__Inkling-2-Small</td><td>nebius</td><td class="num">0.947</td><td class="num">0.975</td><td class="num">0.921</td><td class="num">78.3/85</td></tr>
         </tbody>
       </table>
     </div>
 
     <h2>Takeaways</h2>
     <ul>
-      <li><strong>Doubleword holds 4 of the global top 10.</strong> Retains the global leader (<code>dw-muse-spark-open</code>, 0.948); <code>gemini-3-pro</code> is 4th at 0.946. <code>dw-deepseek-v4-pro-0813</code> is rank 3 at F1 0.947.</li>
+      <li><strong>Doubleword holds 2 of the global top 10.</strong> Retains the global leader (<code>dw-muse-spark-open</code>, 0.948); <code>gemini-3-pro</code> is 8th at 0.946. <code>dw-deepseek-v4-pro-0813</code> is rank 7 at F1 0.947.</li>
       <li><strong>46 of 48 Doubleword models</strong> produced usable results (F1 range 0.839–0.948 for standard text LLMs).</li>
       <li><strong>Free-tier models universally failed</strong> — the zero-score runs are free-tier or had context/format issues.</li>
       <li><strong>Precision is consistently high</strong> (0.96–0.97); recall differentiates leaders.</li>
@@ -235,7 +235,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="latest-row"><td class="num">2026-12-15T1909Z</td><td class="num">141</td><td class="num">141</td><td>Latest — 141 scored runs</td><td><a href="../demos/playgroup-202602-docextract/2026-12-15T1909Z-which-models-extracted-playground.html">Open</a></td></tr>
+          <tr class="latest-row"><td class="num">2026-12-16T1536Z</td><td class="num">164</td><td class="num">164</td><td>Latest — 164 scored runs</td><td><a href="../demos/playgroup-202602-docextract/2026-12-16T1536Z-which-models-extracted-playground.html">Open</a></td></tr>
           <tr><td class="num">2026-09-11T0000Z</td><td class="num">121</td><td class="num">121</td><td>DW/OR catalog prices &amp; cost backfill</td><td><a href="../demos/playgroup-202602-docextract/2026-09-11T0000Z-which-models-extracted-playground.html">Open</a></td></tr>
           <tr><td class="num">2026-09-10T2232Z</td><td class="num">121</td><td class="num">121</td><td>OpenRouter Gemini, Kimi, GLM results</td><td><a href="../demos/playgroup-202602-docextract/2026-09-10T2232Z-which-models-extracted-playground.html">Open</a></td></tr>
           <tr><td class="num">2026-09-09T2357Z</td><td class="num">115</td><td class="num">115</td><td>Four new Doubleword model results</td><td><a href="../demos/playgroup-202602-docextract/2026-09-09T2357Z-which-models-extracted-playground.html">Open</a></td></tr>
@@ -251,7 +251,7 @@
         </tbody>
       </table>
     </div>
-    <p><a href="../demos/playgroup-202602-docextract/">View all 29 snapshots with search and filters →</a></p>
+    <p><a href="../demos/playgroup-202602-docextract/">View all 30 snapshots with search and filters →</a></p>
 
     <h2>Dataset &amp; fields</h2>
     <p>
@@ -301,7 +301,7 @@ python playground.py</code></pre>
   </main>
 
   <footer class="site-footer">
-    Benchmark data snapshot 2026-12-15 ·
+    Benchmark data snapshot 2026-12-16 ·
     <a href="https://github.com/neomatrix369/playgroup_202602_docextract" rel="noopener">source repo</a>
   </footer>
   <script src="../assets/js/social-bar.js"></script>

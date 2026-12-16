@@ -899,5 +899,43 @@
       "openrouter": 0.788,
       "v7": 0.833
     }
+  },
+  {
+    "stamp": "2026-12-16T1536Z",
+    "commit": "535827f9",
+    "iso": "2026-12-16T15:36:00Z",
+    "subject": "chore(nebius): add full benchmark results for all 23 Nebius chat models",
+    "file": "2026-12-16T1536Z-which-models-extracted-playground.html",
+    "size_kb": 1853,
+    "models": 164,
+    "f1": 164,
+    "tabs": [
+      "Rankings",
+      "Field Heatmap",
+      "Document Analysis",
+      "Error Breakdown",
+      "Deep Dive",
+      "Recommendations",
+      "Provider Analysis",
+      "Project Evolution"
+    ],
+    "docs": 11,
+    "providers": {
+      "cerebras": 2,
+      "openrouter": 46,
+      "doubleword": 48,
+      "google": 12,
+      "nebius": 23,
+      "v7": 33
+    },
+    "tab_count": 8,
+    "avg_f1": {
+      "cerebras": 0.838,
+      "doubleword": 0.839,
+      "google": 0.94,
+      "nebius": 0.901,
+      "openrouter": 0.788,
+      "v7": 0.833
+    }
   }
 ]
