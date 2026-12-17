@@ -937,5 +937,43 @@
       "openrouter": 0.788,
       "v7": 0.833
     }
+  },
+  {
+    "stamp": "2026-12-17T1513Z",
+    "commit": "a48ad261",
+    "iso": "2026-12-17T15:13:21Z",
+    "subject": "chore(playground): regenerate with dw-deepseek-v4.1-flash-1214 and dw-qwen4-35b results",
+    "file": "2026-12-17T1513Z-which-models-extracted-playground.html",
+    "size_kb": 1868,
+    "models": 166,
+    "f1": 166,
+    "tabs": [
+      "Rankings",
+      "Field Heatmap",
+      "Document Analysis",
+      "Error Breakdown",
+      "Deep Dive",
+      "Recommendations",
+      "Provider Analysis",
+      "Project Evolution"
+    ],
+    "docs": 11,
+    "providers": {
+      "cerebras": 2,
+      "openrouter": 46,
+      "doubleword": 50,
+      "google": 12,
+      "nebius": 23,
+      "v7": 33
+    },
+    "tab_count": 8,
+    "avg_f1": {
+      "cerebras": 0.838,
+      "doubleword": 0.843,
+      "google": 0.94,
+      "nebius": 0.901,
+      "openrouter": 0.788,
+      "v7": 0.833
+    }
   }
 ]
