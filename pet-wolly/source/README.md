@@ -1,0 +1,24 @@
+# Making Wolly
+
+[Play Wolly](https://neomatrix369.github.io/pet-wolly/) or explore the browser source for this release.
+
+- [Desktop and pet behaviour](src/wolly.ts) handles mouse and touch input, physics, windows, the demo and the choir.
+- [Animation player](src/wollySprites.ts) loads the [eSheep64 catalogue](https://github.com/Adrianotiger/desktopPet/tree/master/Pets/esheep64) and plays LiL_Stenly’s artwork.
+- [London at night](src/wollyNight.ts) animates the Thames, the wheel, the bus and the lights.
+- [Special effects](src/wollyMagic.ts) draws the constellations and snow.
+- [Styles](src/wolly.css) and [page](wolly.html) define the desktop.
+
+## Build locally
+
+From this directory in a checkout of the Pages repository, use Node.js 22 and Python 3. The artwork and carols live alongside this directory in the published site.
+
+```sh
+mkdir -p public
+cp -R ../wolly ../audio public/
+npm install --no-save --package-lock=false esbuild@0.28.2
+node scripts/build-wolly.mjs
+python3 -m http.server 8080 --directory dist/pet-wolly
+```
+
+Open [localhost](http://localhost:8080). Click Choir to start the music. The original sheep catalogue and X embed need internet access. The desktop uses local fallback artwork if the catalogue is unavailable.
+Click or tap the desktop to start the US Army Chorus. The playlist cycles through [Silent Night](https://commons.wikimedia.org/wiki/File:Silent_Night_(choral).ogg), [Hark! The Herald Angels Sing](https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Hark!_The_Herald_Angels_Sing.ogg), [Joy to the World](https://commons.wikimedia.org/wiki/File:Joy_To_The_World.ogg), [Good King Wenceslas](https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Good_King_Wenceslaus.ogg) and [Here We Come A-Wassailing](https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Here_We_Come_A-wassailing.ogg). Recordings from Christmas With The Chorus are public domain in the US. Silent Night includes added bells. Use Choir to pause or resume, ⏭ to skip and the slider to adjust all five songs (12% by default). Sound separately controls the ferry horn, bus beeps, bells, fireworks and pet sounds.
