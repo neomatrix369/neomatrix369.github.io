@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Wolly • Winter Desktop</title>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="cutout">
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="12" intercept="-10.5" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <header>
+      <strong><i></i> Wolly</strong><button id="add">＋ New window</button
+      ><button id="demo">▶ Demo</button>
+      <div id="carol" aria-live="polite"></div>
+      <button id="film" title="Restore film and shout-out positions">
+        ↺ Panels
+      </button>
+      <button id="music" aria-pressed="false" aria-label="Choir">
+        ♫ <span>Choir</span></button
+      ><button id="next-carol" aria-label="Next carol" title="Next carol">⏭</button><input
+        id="volume"
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value="12"
+        aria-label="Choir volume"
+        title="Choir volume 12%"
+      /><button id="sound" aria-pressed="true">Sound</button><time></time>
+    </header>
+    <main></main>
+    <footer>
+      <button id="call">Call Wolly</button><button id="tricks">Tricks ▴</button
+      ><span role="status">Tap Wolly for a hop or drag to toss</span
+      ><button id="shuffle" title="Change an untouched window">Shuffle</button
+      ><button id="reset">↻ Reset</button>
+    </footer>
+    <nav hidden></nav>
+    <script type="module" src="/src/wolly.ts"></script>
+  </body>
+</html>
