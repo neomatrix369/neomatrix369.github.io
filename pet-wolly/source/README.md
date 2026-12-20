@@ -25,8 +25,10 @@ Click or tap the desktop to start the US Army Chorus. The playlist cycles throug
 
 ### Wolly’s guided moments
 
-Use **Tour** for a guided walk with Back, Next, Pause and End. **Cute things** plays a short sequence of sheep actions. Both return to free play when finished. Sound must be enabled and the browser must have received a user interaction.
+Use **Tour** for 22 live demonstrations with a moving spotlight, voice narration, Back, Next, Pause, Replay and Exit. Arrow keys navigate, Space pauses and Escape exits. **Cute things** plays a short sequence of sheep actions. Sound must be enabled and the browser must have received a user interaction.
 
 The sheep action recordings come from [gSheep Yellow / Yogurt by Oliver B.](https://github.com/Adrianotiger/desktopPet/blob/master/Pets/yellow_sheep/animations.xml). Vocal bleats are synthesized in the browser. The choir starts at the volume shown on the slider and briefly recedes during sheep sounds. Browsers do not expose the operating system’s speaker volume.
 
-Holiday visitors cross the scene occasionally. The Three Kings pause beneath the three named stars of [Orion’s Belt](https://www.mos.org/article/getting-know-orion-belt), and named Codex pet cameos fly by in original pixel interpretations.
+Holiday visitors cross the scene occasionally. The Three Kings pause beneath the three named stars of [Orion’s Belt](https://www.mos.org/article/getting-know-orion-belt). Named Codex cameos use [official sprite sheets](https://persistent.oaistatic.com/codex/pets/v1/codex-spritesheet-v4.webp). The penguin costume scales with Wolly.
+
+On each London hour, Sound plays synthesized Westminster chimes and Big Ben’s hour strikes, followed by a quiet church bell. Tour includes a preview. [UK Parliament](https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/) describes the real bells.
