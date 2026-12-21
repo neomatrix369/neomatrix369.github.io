@@ -975,5 +975,85 @@
       "openrouter": 0.788,
       "v7": 0.833
     }
+  },
+  {
+    "stamp": "2026-12-21T0032Z",
+    "commit": "143b762e",
+    "iso": "2026-12-21T00:32:36Z",
+    "subject": "chore(playground): regenerate with all 7 providers \u2014 204 runs, Fireworks 21 models avg F1=0.937",
+    "file": "2026-12-21T0032Z-which-models-extracted-playground.html",
+    "size_kb": 2317,
+    "models": 204,
+    "f1": 204,
+    "tabs": [
+      "Rankings",
+      "Field Heatmap",
+      "Document Analysis",
+      "Error Breakdown",
+      "Deep Dive",
+      "Recommendations",
+      "Provider Analysis",
+      "Project Evolution"
+    ],
+    "docs": 11,
+    "providers": {
+      "cerebras": 2,
+      "openrouter": 46,
+      "doubleword": 50,
+      "fireworks": 21,
+      "google": 29,
+      "nebius": 23,
+      "v7": 33
+    },
+    "tab_count": 8,
+    "avg_f1": {
+      "cerebras": 0.838,
+      "doubleword": 0.843,
+      "fireworks": 0.937,
+      "google": 0.924,
+      "nebius": 0.901,
+      "openrouter": 0.788,
+      "v7": 0.833
+    }
+  },
+  {
+    "stamp": "2026-12-21T1419Z",
+    "commit": "146e392f",
+    "iso": "2026-12-21T14:19:01Z",
+    "subject": "feat(google): price Omni 1.2 Flash and 3.1 Pro customtools",
+    "file": "2026-12-21T1419Z-which-models-extracted-playground.html",
+    "size_kb": 2370,
+    "models": 209,
+    "f1": 209,
+    "tabs": [
+      "Rankings",
+      "Field Heatmap",
+      "Document Analysis",
+      "Error Breakdown",
+      "Deep Dive",
+      "Recommendations",
+      "Provider Analysis",
+      "Project Evolution"
+    ],
+    "docs": 11,
+    "providers": {
+      "cerebras": 2,
+      "openrouter": 46,
+      "doubleword": 50,
+      "fireworks": 21,
+      "google": 34,
+      "nebius": 23,
+      "v7": 33
+    },
+    "tab_count": 8,
+    "avg_f1": {
+      "cerebras": 0.838,
+      "doubleword": 0.843,
+      "fireworks": 0.937,
+      "google": 0.918,
+      "nebius": 0.901,
+      "openrouter": 0.788,
+      "v7": 0.833
+    }
   }
 ]
