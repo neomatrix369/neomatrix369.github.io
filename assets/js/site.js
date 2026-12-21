@@ -28,7 +28,7 @@ const FALLBACK_PAGES = [
   },
   {
     title: "UK Charity Doc Extract",
-    description: "Multi-model PDF extraction benchmark — 166 scored runs.",
+    description: "Multi-model PDF extraction benchmark — 209 scored runs.",
     kind: "group",
     children: [
       {
@@ -39,7 +39,7 @@ const FALLBACK_PAGES = [
       },
       {
         title: "Model extraction playground",
-        description: "Latest plus 30 historic snapshots.",
+        description: "Latest plus 32 historic snapshots.",
         href: "demos/playgroup-202602-docextract/",
         kind: "interactive",
       },
