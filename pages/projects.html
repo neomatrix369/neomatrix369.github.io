@@ -38,6 +38,9 @@
     .project-list .deps a { color: var(--cta-ink); }
     .project-list .deps .dep-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
     .project-list .card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .project-list .project-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.25rem 0 0.5rem; }
+    .project-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 0; }
+    .project-filter .button[aria-pressed="true"] { outline: 2px solid var(--cta-ink); }
   </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico">
@@ -59,9 +62,14 @@
     <h1>Open source projects</h1>
     <p>Repos and live builds. The full why, problem, and result for each flagship is on the <a href="../#stories">home page</a>.</p>
 
+    <div class="project-filter" role="group" aria-label="Filter projects by tag">
+      <button type="button" class="button button--primary" aria-pressed="true" data-filter="">All</button> <button type="button" class="button" aria-pressed="false" data-filter="LLM">LLM</button> <button type="button" class="button" aria-pressed="false" data-filter="Evaluation">Evaluation</button> <button type="button" class="button" aria-pressed="false" data-filter="GenAI tooling">GenAI tooling</button> <button type="button" class="button" aria-pressed="false" data-filter="Agents">Agents</button> <button type="button" class="button" aria-pressed="false" data-filter="RAG">RAG</button> <button type="button" class="button" aria-pressed="false" data-filter="Benchmark">Benchmark</button> <button type="button" class="button" aria-pressed="false" data-filter="Hackathon">Hackathon</button> <button type="button" class="button" aria-pressed="false" data-filter="Adversarial testing">Adversarial testing</button> <button type="button" class="button" aria-pressed="false" data-filter="Document extraction">Document extraction</button> <button type="button" class="button" aria-pressed="false" data-filter="Fine-tuning">Fine-tuning</button> <button type="button" class="button" aria-pressed="false" data-filter="From scratch">From scratch</button> <button type="button" class="button" aria-pressed="false" data-filter="Frontend">Frontend</button> <button type="button" class="button" aria-pressed="false" data-filter="MCP">MCP</button> <button type="button" class="button" aria-pressed="false" data-filter="Multi-agent">Multi-agent</button> <button type="button" class="button" aria-pressed="false" data-filter="NLP">NLP</button> <button type="button" class="button" aria-pressed="false" data-filter="Public artifact">Public artifact</button> <button type="button" class="button" aria-pressed="false" data-filter="Reproducible loop">Reproducible loop</button> <button type="button" class="button" aria-pressed="false" data-filter="Robotics">Robotics</button> <button type="button" class="button" aria-pressed="false" data-filter="Security">Security</button> <button type="button" class="button" aria-pressed="false" data-filter="Simulation">Simulation</button> <button type="button" class="button" aria-pressed="false" data-filter="Workshop">Workshop</button> 
+    </div>
+
     <ul class="project-list">
       <li>
         <h2>Digital Twins · Reality Check</h2>
+        <p class="project-tags" data-tags="Robotics,Simulation,Agents,Hackathon,Reproducible loop" aria-label="Tags"><span class="tag">Robotics</span> <span class="tag">Simulation</span> <span class="tag">Agents</span> <span class="tag">Hackathon</span> <span class="tag">Reproducible loop</span></p>
         <p>Robotics hackathon entry: a camera-based policy with a planner and scripted skills for a UR12e arm in simulation. Best recorded simulation score 79.40 (team's own report).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/digital-twins" rel="noopener">github.com/neomatrix369/digital-twins</a></p>
         <p>
@@ -71,6 +79,7 @@
       </li>
       <li>
         <h2>Halo competition · ft-mistral</h2>
+        <p class="project-tags" data-tags="LLM,Fine-tuning,Evaluation,Hackathon" aria-label="Tags"><span class="tag">LLM</span> <span class="tag">Fine-tuning</span> <span class="tag">Evaluation</span> <span class="tag">Hackathon</span></p>
         <p>Post-training entry (Ministral-3-8B + LoRA) that did not place; the page and interactive post-mortem capture what to do differently.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/halo" rel="noopener">github.com/neomatrix369/halo</a></p>
         <p>
@@ -80,6 +89,7 @@
       </li>
       <li>
         <h2>py-bug-trace · Laguna eval</h2>
+        <p class="project-tags" data-tags="LLM,Evaluation,Benchmark,Public artifact,Reproducible loop" aria-label="Tags"><span class="tag">LLM</span> <span class="tag">Evaluation</span> <span class="tag">Benchmark</span> <span class="tag">Public artifact</span> <span class="tag">Reproducible loop</span></p>
         <p>12th of 29 overall, and 2nd on the hardest level: weak on easy tasks, strong at fixing code.</p>
         <p><a class="repo" href="https://huggingface.co/poolside-laguna-hackathon/laguna-eval-experiments/tree/main/environments/py_bug_trace">HF: laguna-eval-experiments / py_bug_trace</a></p>
         <p>
@@ -90,6 +100,7 @@
       </li>
       <li>
         <h2>UK Charity Doc Extract</h2>
+        <p class="project-tags" data-tags="LLM,Evaluation,Document extraction,Benchmark,Reproducible loop" aria-label="Tags"><span class="tag">LLM</span> <span class="tag">Evaluation</span> <span class="tag">Document extraction</span> <span class="tag">Benchmark</span> <span class="tag">Reproducible loop</span></p>
         <p>209 scored runs. The best models reach about 0.95 F1, and the leaderboard shows the failures too.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/playgroup_202602_docextract">github.com/neomatrix369/playgroup_202602_docextract</a></p>
         <p>
@@ -99,6 +110,7 @@
       </li>
       <li>
         <h2>AgentVetter</h2>
+        <p class="project-tags" data-tags="Agents,Security,GenAI tooling,MCP" aria-label="Tags"><span class="tag">Agents</span> <span class="tag">Security</span> <span class="tag">GenAI tooling</span> <span class="tag">MCP</span></p>
         <p>Scans agent installs and blocks them before they run. Tiered routing uses <a href="#sie">SIE</a> before a heavier model step.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/agentvetter">github.com/neomatrix369/agentvetter</a></p>
         <p>An interactive walkthrough of Modal — the serverless runtime the scanner sandbox runs on — covering its five products, the Sandbox lifecycle and isolation model, pricing maths, and the decisions behind the sandbox setup.</p>
@@ -109,6 +121,7 @@
       </li>
       <li id="sie">
         <h2>SIE</h2>
+        <p class="project-tags" data-tags="GenAI tooling,RAG" aria-label="Tags"><span class="tag">GenAI tooling</span> <span class="tag">RAG</span></p>
         <dl class="story-bits">
           <div><dt>Why</dt><dd>AgentVetter and the RAG parameter toolkit need a shared place to run models.</dd></div>
           <div><dt>Problem</dt><dd>Embeddings, routing, and triage need an inference server those projects can call.</dd></div>
@@ -145,6 +158,7 @@
       </li>
       <li id="rag-params-finder">
         <h2>rag-params-finder</h2>
+        <p class="project-tags" data-tags="RAG,Evaluation,GenAI tooling,Reproducible loop" aria-label="Tags"><span class="tag">RAG</span> <span class="tag">Evaluation</span> <span class="tag">GenAI tooling</span> <span class="tag">Reproducible loop</span></p>
         <p>Systematic RAG parameter sweep across vector databases, embedding models, chunking strategies, and retrieval configurations before you commit to an architecture (22★).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/rag-params-finder" rel="noopener">github.com/neomatrix369/rag-params-finder</a></p>
         <p class="card-actions">
@@ -155,6 +169,7 @@
       </li>
       <li id="self-improving-teams">
         <h2>Self-Improving Research Team</h2>
+        <p class="project-tags" data-tags="Agents,Multi-agent,MCP,Hackathon" aria-label="Tags"><span class="tag">Agents</span> <span class="tag">Multi-agent</span> <span class="tag">MCP</span> <span class="tag">Hackathon</span></p>
         <p>Winner (Track 1) at the UK AI Agent Lab (Imperial × Google DeepMind) — multi-agent research pipeline that critiques, verifies, and improves across runs using Gemini and Mem0 MCP.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/self-improving-teams" rel="noopener">github.com/neomatrix369/self-improving-teams</a></p>
         <p class="card-actions">
@@ -164,6 +179,7 @@
       </li>
       <li id="falsifybench">
         <h2>FalsifyBench</h2>
+        <p class="project-tags" data-tags="Evaluation,Benchmark,Agents,Adversarial testing" aria-label="Tags"><span class="tag">Evaluation</span> <span class="tag">Benchmark</span> <span class="tag">Agents</span> <span class="tag">Adversarial testing</span></p>
         <p>Synthetic-first, explainable adversarial benchmark for science and engineering agents — testing whether agents actively attempt to falsify hypotheses (<code>evidence → baseline → falsification check → guarded verdict</code>).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/falsifybench" rel="noopener">github.com/neomatrix369/falsifybench</a></p>
         <p class="card-actions">
@@ -172,6 +188,7 @@
       </li>
       <li id="ragcheck">
         <h2>RagCheck · AIE7 Demo Day</h2>
+        <p class="project-tags" data-tags="RAG,Evaluation,GenAI tooling,Hackathon" aria-label="Tags"><span class="tag">RAG</span> <span class="tag">Evaluation</span> <span class="tag">GenAI tooling</span> <span class="tag">Hackathon</span></p>
         <p>Proactive RAG corpus quality assessment tool (Next.js + FastAPI) that diagnoses coverage gaps, contradiction risks, and retrieval blind spots in a document corpus before deployment (12★).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/AIE7-Demo-Day-Project" rel="noopener">github.com/neomatrix369/AIE7-Demo-Day-Project</a></p>
         <p class="card-actions">
@@ -180,6 +197,7 @@
       </li>
       <li id="pre-rag-explorer">
         <h2>Pre-RAG Explorer Dashboard</h2>
+        <p class="project-tags" data-tags="RAG,Evaluation,GenAI tooling" aria-label="Tags"><span class="tag">RAG</span> <span class="tag">Evaluation</span> <span class="tag">GenAI tooling</span></p>
         <p>In-browser Pre-RAG prototype (React 19, Vite, Transformers.js) for interactive document parsing, chunking inspection, local embeddings, and hybrid search without a backend (6★).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/pre-rag-explorer-dashboard" rel="noopener">github.com/neomatrix369/pre-rag-explorer-dashboard</a></p>
         <p class="card-actions">
@@ -188,6 +206,7 @@
       </li>
       <li id="microgpt-experiments">
         <h2>microgpt-experiments</h2>
+        <p class="project-tags" data-tags="LLM,From scratch,Reproducible loop" aria-label="Tags"><span class="tag">LLM</span> <span class="tag">From scratch</span> <span class="tag">Reproducible loop</span></p>
         <p>Pure-Python <code>stdlib</code>-only character-level GPT implementation with reproducible attention head-ablation experiments and a zero-dependency benchmarking framework.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/microgpt-experiments" rel="noopener">github.com/neomatrix369/microgpt-experiments</a></p>
         <p class="card-actions">
@@ -196,6 +215,7 @@
       </li>
       <li id="nlp-profiler">
         <h2>nlp_profiler</h2>
+        <p class="project-tags" data-tags="NLP,GenAI tooling" aria-label="Tags"><span class="tag">NLP</span> <span class="tag">GenAI tooling</span></p>
         <p><code>pandas.describe()</code> for text datasets — computes 30+ high-level and granular NLP features (sentiment, readability, spelling, grammar, and character statistics) directly on a DataFrame (244★).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/nlp_profiler" rel="noopener">github.com/neomatrix369/nlp_profiler</a></p>
         <p class="card-actions">
@@ -204,6 +224,7 @@
       </li>
       <li id="nanogpt-playgroup">
         <h2>nanoGPT_playgroup_202602</h2>
+        <p class="project-tags" data-tags="LLM,From scratch,Reproducible loop" aria-label="Tags"><span class="tag">LLM</span> <span class="tag">From scratch</span> <span class="tag">Reproducible loop</span></p>
         <p>A nanoGPT lab on scaling laws, transformer sizing and systematic benchmarking: try a change, run it, measure it, keep what helps (236 commits).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/nanoGPT_playgroup_202602" rel="noopener">github.com/neomatrix369/nanoGPT_playgroup_202602</a></p>
         <p class="card-actions">
@@ -212,6 +233,7 @@
       </li>
       <li id="campus-explorer">
         <h2>campus-explorer-devday-2026</h2>
+        <p class="project-tags" data-tags="LLM,Frontend,Hackathon" aria-label="Tags"><span class="tag">LLM</span> <span class="tag">Frontend</span> <span class="tag">Hackathon</span></p>
         <p>DevDay Exchange London entry: a 3D study-space finder across 7 London campuses where you ask, inspect and verify the answer. Has a 70-second demo release.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/campus-explorer-devday-2026" rel="noopener">github.com/neomatrix369/campus-explorer-devday-2026</a></p>
         <p class="card-actions">
@@ -221,6 +243,7 @@
       </li>
       <li id="tessl-carnival">
         <h2>tessl-carnival</h2>
+        <p class="project-tags" data-tags="Agents,GenAI tooling,Workshop" aria-label="Tags"><span class="tag">Agents</span> <span class="tag">GenAI tooling</span> <span class="tag">Workshop</span></p>
         <p>Workshop fork: label a GitHub issue and an agent builds a new browser game, a small "software factory" driven by context. Live build included.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/tessl-carnival" rel="noopener">github.com/neomatrix369/tessl-carnival</a></p>
         <p class="card-actions">
@@ -239,6 +262,22 @@
       <a class="button button--primary" href="../">Back to index</a>
     </p>
   </main>
+  <script>
+    (function () {
+      var bar = document.querySelector('.project-filter');
+      var items = document.querySelectorAll('.project-list > li');
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-filter]'); if (!b) return;
+        var f = b.getAttribute('data-filter');
+        bar.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        items.forEach(function (li) {
+          var t = li.querySelector('.project-tags');
+          var tags = t ? t.getAttribute('data-tags').split(',') : [];
+          li.hidden = !!f && tags.indexOf(f) < 0;
+        });
+      });
+    })();
+  </script>
   <script src="../assets/js/social-bar.js"></script>
 </body>
 </html>
