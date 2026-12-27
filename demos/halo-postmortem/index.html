@@ -1,0 +1,3340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-mortem</title>
+<style>
+:root{
+  --paper:#FAF9F5;--paper-2:#F3F1EA;--card:#FFFFFF;--ink:#1F1E1D;--ink-soft:#6B6862;
+  --line:#E8E4DA;--accent:#C96442;--accent-hi:#B4553A;
+  --good:#4F7A5A;--warn:#B7832F;--bad:#B5483B;--neutral:#5E6B7A;
+  --ochre:#B7832F;--slate:#5E6B7A;
+  --good-t:rgba(79,122,90,.10);--warn-t:rgba(183,131,47,.10);--bad-t:rgba(181,72,59,.10);
+  --neutral-t:rgba(94,107,122,.10);--accent-t:rgba(201,100,66,.09);
+  --chip:#F0EDE4;--focus:#2E6FA3;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.04);
+  --serif:"Iowan Old Style","Charter",Georgia,serif;
+  --sans:-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",Menlo,ui-monospace,"Cascadia Mono",monospace;
+}
+[data-theme="dark"]{
+  --paper:#1F1E1D;--paper-2:#33312E;--card:#2A2927;--ink:#EDEBE6;--ink-soft:#A8A49C;
+  --line:#3A3835;--accent:#D97A56;--accent-hi:#E08A66;
+  --good:#7BA585;--warn:#D4A24C;--bad:#D1766A;--neutral:#8A97A6;
+  --ochre:#D4A24C;--slate:#8A97A6;
+  --good-t:rgba(123,165,133,.12);--warn-t:rgba(212,162,76,.12);--bad-t:rgba(209,118,106,.12);
+  --neutral-t:rgba(138,151,166,.12);--accent-t:rgba(217,122,86,.12);
+  --chip:#33312E;--focus:#8AB4E8;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+::selection{background:var(--accent-t)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px 80px}
+.wrap.wide{max-width:1040px}
+header.mast{padding:44px 0 22px;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;text-wrap:balance}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.15;margin:.4em 0 .3em}
+.sub{color:var(--ink-soft);max-width:65ch}
+.meta-row{font-family:var(--mono);font-size:.75rem;color:var(--ink-soft);margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.caveat{background:var(--warn-t);border:1px solid rgba(183,131,47,.35);border-radius:14px;padding:14px 18px;margin:22px 0;font-size:.9rem}
+.caveat strong{font-family:var(--mono);font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:4px;color:var(--warn)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.high{background:var(--bad)}.dot.medium{background:var(--warn)}.dot.low{background:var(--neutral)}
+.tabs{display:none;border-bottom:1px solid var(--line);background:var(--paper)}
+.tabs .inner{max-width:1040px;margin:0 auto;padding:10px 20px;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+[role=tab]{font-family:var(--sans);font-size:.8rem;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+[role=tab]:hover{color:var(--ink);border-color:var(--ink-soft)}
+[role=tab][aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+nav{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);padding:9px 0}
+nav .inner{max-width:1040px;margin:0 auto;padding:0 20px;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;align-items:center;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+nav a{white-space:nowrap;flex:none;font-family:var(--mono);font-size:.72rem;text-decoration:none;color:var(--ink-soft);padding:5px 10px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--chip);color:var(--ink)}
+nav .spacer{flex:1}
+@media(max-width:900px){nav .inner{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}nav a{white-space:nowrap}}
+button,.btn{font-family:var(--sans);font-size:.78rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent-hi)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+section{margin-top:48px}
+h2{font-size:1.3rem;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:18px}
+h2 .no{font-family:var(--mono);font-size:.7rem;color:var(--ink-soft);margin-right:10px;vertical-align:middle}
+h3{font-size:1.05rem;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.fact{background:var(--card);border:1px solid var(--line);padding:14px 16px;border-radius:14px}
+.fact .l{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft)}
+.fact .v{font-weight:600;margin:4px 0;font-size:.95rem}
+.fact .s{font-size:.78rem;color:var(--ink-soft)}
+ul.strengths{list-style:none;padding:0;margin:0}
+ul.strengths li{padding:9px 0 9px 26px;position:relative;border-bottom:1px dashed var(--line)}
+ul.strengths li::before{content:"+";position:absolute;left:4px;color:var(--accent);font-family:var(--mono);font-weight:700}
+.bar{display:flex;height:24px;border-radius:999px;overflow:hidden;margin:8px 0 4px;border:1px solid var(--line)}
+.bar div{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.68rem;color:#fff;overflow:hidden;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+ol.steps{counter-reset:st;list-style:none;padding:0}
+ol.steps li{counter-increment:st;padding:10px 0 10px 44px;position:relative;border-bottom:1px dashed var(--line)}
+ol.steps li::before{content:counter(st,decimal-leading-zero);position:absolute;left:0;top:10px;font-family:var(--mono);font-size:.8rem;color:var(--accent);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;align-items:center}
+.chips .lab{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;color:var(--ink-soft);letter-spacing:.1em;margin-right:2px}
+.chip{font-family:var(--mono);font-size:.7rem;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card h4{margin:0;font-size:1.02rem}
+.rank{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft)}
+.badge{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;padding:3px 10px;border-radius:999px;border:1px solid}
+.badge.high{color:var(--bad);border-color:var(--bad);background:var(--bad-t)}
+.badge.medium{color:var(--warn);border-color:var(--warn);background:var(--warn-t)}
+.badge.low{color:var(--neutral);border-color:var(--neutral);background:var(--neutral-t)}
+.badge.kind{color:var(--ink-soft);border-color:var(--line)}
+.badge.entered{color:var(--accent);border-color:var(--accent);background:var(--accent-t)}
+.badge.notentered{color:var(--neutral);border-color:var(--neutral)}
+.badge.met{color:var(--good);border-color:var(--good);background:var(--good-t)}
+.badge.risk{color:var(--warn);border-color:var(--warn);background:var(--warn-t)}
+.badge.missed{color:var(--bad);border-color:var(--bad);background:var(--bad-t)}
+.badge.unknown{color:var(--neutral);border-color:var(--neutral)}
+.sr-only{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:8px 0 8px 18px;font-size:.9rem}
+.tl li::before{content:"";position:absolute;left:-25px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--neutral);border:2px solid var(--paper)}
+.tl li.hot::before{background:var(--accent)}
+.tl li.hot{font-weight:600}
+.tl .w{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);display:block}
+.tl li.hot .w{color:var(--accent)}
+details.app-stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:20px}
+details.app-stage summary{cursor:pointer;font-weight:600;font-size:.95rem}
+details.app-stage summary:hover{color:var(--accent-hi)}
+.callout{margin-top:16px;padding:14px 18px;background:var(--accent-t);border:1px solid rgba(201,100,66,.35);border-radius:14px;font-size:.92rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;padding:6px 16px;background:transparent;font-family:var(--mono);font-size:.75rem;cursor:pointer;color:var(--ink-soft)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg button+button{border-left:1px solid var(--line)}
+.qs-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.warn{margin-top:10px;padding:10px 14px;border:1px solid var(--bad);background:var(--bad-t);border-radius:12px;color:var(--bad);font-size:.85rem;font-family:var(--mono)}
+.chart{margin:10px 0}
+.chart rect{fill:var(--neutral)}
+.chart rect.hl{fill:var(--accent)}
+.chart text{font-family:var(--mono);fill:var(--ink-soft)}
+.step-off{opacity:.45}
+.off-tag{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--neutral);border:1px dashed var(--neutral);padding:2px 8px;border-radius:999px}
+.card.hl-card{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-t)}
+.tag-inferred{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--warn);border:1px dashed var(--warn);padding:2px 8px;border-radius:999px}
+.print-only{display:none}
+.card .crit{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft);margin:6px 0 10px}
+.card .ev{font-size:.9rem}
+.card .note,.note{font-size:.8rem;color:var(--ink-soft);margin-top:8px}
+.card .lesson{margin-top:12px;padding:12px 16px;background:var(--accent-t);border-radius:12px;font-size:.88rem}
+.card .lesson::before{content:"Lesson — ";font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.kv{font-size:.88rem;margin:8px 0}
+.kv b{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);display:block;font-weight:400}
+.slider-row{display:grid;grid-template-columns:1fr 200px 90px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.slider-row .nm{font-size:.9rem}
+.slider-row .pts{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.total{font-family:var(--mono);font-size:1.2rem;margin-top:16px;padding:12px 18px;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;display:inline-block}
+.progress{height:10px;background:var(--paper-2);border-radius:999px;overflow:hidden;margin:8px 0 16px}
+.progress div{height:100%;background:var(--accent);transition:width .3s}
+.check-group{margin-bottom:18px}
+.check-group h3{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin:0 0 6px}
+.check-group label{display:flex;gap:10px;padding:6px 0;font-size:.9rem;cursor:pointer}
+.check-group input{margin-top:4px;accent-color:var(--accent)}
+td[contenteditable="true"]{background:var(--paper-2);outline:1px dashed var(--line)}
+.reveal{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;animation:none}.xsec{opacity:1!important;transform:none!important;transition:none!important}.hbar .fill{transition:none!important}html{scroll-behavior:auto}}
+a.src{color:var(--focus);word-break:break-all;text-underline-offset:2px}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%{box-shadow:0 0 0 5px var(--accent-t)}100%{box-shadow:0 0 0 0 transparent}}
+/* ---- generic block renderer ---- */
+.xsec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin:0 0 20px;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease}
+.xsec.in{opacity:1;transform:none}
+.xsec>h3{margin-top:0;font-size:1.25rem}
+.xcap{color:var(--ink-soft);font-size:.9rem;margin:-4px 0 16px;max-width:70ch}
+.xsec.hero{border:0;background:transparent;padding:8px 0 4px}
+.xsec.hero .kicker{color:var(--accent)}
+.xsec.hero h3{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:.35em 0 .3em}
+.xsec.hero .lede{font-size:1.05rem;color:var(--ink-soft);max-width:65ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat .sv{font-family:var(--serif);font-size:1.7rem;font-weight:600;line-height:1.1}
+.stat .sl{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin-top:6px}
+.sv.good{color:var(--good)}.sv.warn{color:var(--warn)}.sv.bad{color:var(--bad)}.sv.neutral{color:var(--neutral)}
+.co{border-radius:14px;padding:16px 20px;border:1px solid var(--line);font-size:.94rem}
+.co h3{margin:0 0 6px;font-size:1rem}
+.co.good{background:var(--good-t);border-color:rgba(79,122,90,.4)}.co.good h3{color:var(--good)}
+.co.warn{background:var(--warn-t);border-color:rgba(183,131,47,.4)}.co.warn h3{color:var(--warn)}
+.co.bad{background:var(--bad-t);border-color:rgba(181,72,59,.4)}.co.bad h3{color:var(--bad)}
+.co.neutral{background:var(--neutral-t);border-color:rgba(94,107,122,.4)}.co.neutral h3{color:var(--neutral)}
+.hbar{display:grid;grid-template-columns:minmax(120px,200px) 1fr 84px;gap:12px;align-items:center;margin:12px 0}
+.hbar .hb-l{font-size:.86rem}
+.hbar .hb-n{font-size:.72rem;color:var(--ink-soft)}
+.hbar .track{background:var(--paper-2);border-radius:999px;height:18px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:999px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.fill.good{background:var(--good)}.fill.warn{background:var(--warn)}.fill.bad{background:var(--bad)}.fill.neutral{background:var(--neutral)}
+.hbar .bv{font-family:var(--mono);font-size:.78rem;text-align:right;color:var(--ink)}
+.rd-wrap{position:relative;padding-top:6px}
+.rd-track{position:relative;display:grid;gap:0}
+.rd-rail{position:absolute;top:13px;left:4%;right:4%;height:3px;background:var(--line);border-radius:2px}
+.rd-prog{position:absolute;top:13px;left:4%;height:3px;background:var(--accent);border-radius:2px;transition:width .4s ease;max-width:92%}
+.rd-stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 4px}
+.rd-node{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);z-index:1;cursor:pointer;padding:0;position:relative}
+.rd-node:hover{border-color:var(--accent)}
+.rd-node.on{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-t)}
+.rd-node.passed{background:var(--accent);border-color:var(--accent)}
+.rd-name{font-weight:600;font-size:.85rem;margin-top:8px}
+.rd-goal{font-size:.74rem;color:var(--ink-soft);margin-top:2px}
+.rd-panel{border:1px solid var(--line);border-radius:14px;background:var(--paper-2);padding:18px 20px;margin-top:18px}
+@media(max-width:720px){
+ .rd-track{display:flex;flex-direction:column;gap:14px}
+ .rd-rail{top:0;bottom:0;left:12px;right:auto;width:3px;height:auto}
+ .rd-prog{top:0;left:12px;width:3px;height:auto;max-height:none}
+ .rd-stage{flex-direction:row;text-align:left;gap:12px;align-items:flex-start}
+ .rd-name{margin-top:2px}
+}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.lcard:hover{border-color:var(--accent)}
+.lcard .ln{font-family:var(--mono);font-size:.68rem;color:var(--accent)}
+.lcard h4{margin:4px 0;font-size:.98rem}
+.lcard .lo{font-size:.84rem;color:var(--ink-soft)}
+.xp-panel{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:.85rem}
+.lcard[aria-expanded="false"] .xp-panel{display:none}
+.lw b{display:block;font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);margin:8px 0 2px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fnode{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font:inherit;font-size:.82rem;cursor:pointer;max-width:190px;text-align:center}
+.fnode small{display:block;color:var(--ink-soft);font-size:.7rem;margin-top:2px}
+.fnode:hover{border-color:var(--accent)}
+.fnode.on{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-t)}
+.farrow{color:var(--ink-soft);font-family:var(--mono);flex:0 0 auto}
+.fnode.gate{border:0;background:transparent;padding:4px}
+.gate-d{width:88px;height:88px;transform:rotate(45deg);border:2px solid var(--warn);background:var(--warn-t);border-radius:10px;display:grid;place-items:center;margin:8px auto}
+.gate-d span{transform:rotate(-45deg);font-size:.64rem;font-weight:600;color:var(--warn);padding:6px}
+.fnode.gate .gs{display:block;font-size:.72rem;color:var(--ink);margin-top:4px;max-width:160px}
+.fnode.gate.on .gate-d{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-t)}
+.fd-panel{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--paper-2);padding:14px 18px;font-size:.9rem}
+.fd-panel .fdn{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+@media(max-width:720px){.flow{flex-direction:column;align-items:stretch}.farrow{transform:rotate(90deg);text-align:center}}
+.donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.donut-seg{cursor:pointer;transition:opacity .2s}
+.donut-seg.dim{opacity:.35}
+.leg-row{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:baseline;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:.88rem}
+.leg-row .ls{width:12px;height:12px;border-radius:4px;align-self:center}
+.leg-row .le{grid-column:2/4;font-size:.76rem;color:var(--ink-soft)}
+.leg-row.hl{background:var(--paper-2)}
+.leg-row .lp{font-family:var(--mono);font-size:.78rem;color:var(--ink-soft)}
+.gantt{font-size:.82rem}
+.g-head,.g-row{display:grid;grid-template-columns:170px 1fr;align-items:center}
+.g-days{display:grid;height:100%}
+.g-days span{font-family:var(--mono);font-size:.62rem;color:var(--ink-soft);text-align:center;padding:2px 0}
+.g-label{padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+.g-track{position:relative;border-bottom:1px solid var(--line);height:32px}
+.g-bar{position:absolute;top:6px;bottom:6px;border-radius:999px}
+.g-bar.good{background:var(--good)}.g-bar.warn{background:var(--warn)}.g-bar.bad{background:var(--bad)}.g-bar.neutral{background:var(--neutral)}
+.cmp-wrap{overflow-x:auto}
+.cmp td:first-child,.cmp th:first-child{font-weight:600}
+.cmp td:last-child{color:var(--accent);font-weight:500}
+.cmp td:not(:first-child):not(:last-child){color:var(--ink)}
+.sp-row{margin:12px 0}
+.sp-top{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px}
+.sp-bar{display:flex;height:22px}
+.sp-seg{min-width:4px}
+.sp-train{background:var(--neutral);border-radius:5px 0 0 5px}
+.sp-test{background:var(--warn)}
+.sp-fixed{border:1.5px dashed var(--accent);background:var(--accent-t);border-radius:0 5px 5px 0}
+.sp-note{font-size:.74rem;color:var(--ink-soft);margin-top:3px}
+.sp-legend{display:flex;gap:16px;font-family:var(--mono);font-size:.68rem;color:var(--ink-soft);margin:10px 0}
+.sp-legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.mboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mcol{background:var(--paper-2);border-radius:14px;padding:12px}
+.mcol h4{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin:0 0 10px}
+.mitem{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;font:inherit;font-size:.83rem;cursor:pointer;color:var(--ink)}
+.mitem .mn{font-size:.76rem;color:var(--ink-soft);margin-top:6px}
+.mitem[aria-expanded="false"] .mn{display:none}
+.mempty{border:2px dashed var(--line);border-radius:14px;padding:18px;color:var(--ink-soft);font-size:.86rem}
+@media(max-width:720px){.mboard{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.mboard{grid-template-columns:1fr}}
+.cvf{margin-bottom:16px}
+.cvf label{display:block;font-size:.86rem;font-weight:600;margin-bottom:3px}
+.cvf .ch{display:block;font-family:var(--mono);font-size:.7rem;color:var(--ink-soft);margin-bottom:5px}
+.cvf textarea{width:100%;min-height:68px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:.9rem;background:var(--paper);color:var(--ink);resize:vertical}
+.cvf textarea:focus{border-color:var(--accent);outline:none}
+@media print{
+  nav,.toolbar,.chips,button,.tabs,[role=tab]{display:none!important}
+  .print-only{display:block!important}
+  .reveal,.xsec{opacity:1!important;transform:none!important;animation:none!important}
+  .xsec{transition:none!important}
+  .hbar .fill{transition:none!important}
+  .step-off{opacity:1}
+  details{display:block!important}
+  details>*{display:block!important}
+  .xp-panel,.mn,.fd-panel{display:block!important}
+  body{background:#fff;color:#000}
+  .card,.fact,.xsec,.stat{box-shadow:none;break-inside:avoid}
+  section{margin-top:26px}
+}
+@media(max-width:640px){.slider-row{grid-template-columns:1fr;gap:6px}.slider-row .pts{order:3}.hbar{grid-template-columns:90px 1fr 60px}}
+@media(max-width:720px){section table:not(.sr-only){display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<script id="content" type="application/json">{
+  "meta": {
+    "title": "Halo Competition post-mortem: neomatrix369/halo@ft-mistral",
+    "subtitle": "Why the submission likely did not place, what each sponsor track wanted, and a reusable plan for the next competition.",
+    "prepared": "2026-12-22",
+    "caveat": "There is no organiser feedback and no scores. Every gap below is an inference from the published rules and your own material, unless it is marked as a fact. Other entrants' submissions and winner write-ups were not read or used.",
+    "confidenceScale": {
+      "high": "Directly supported by public evidence or your own reported numbers.",
+      "medium": "Strongly suggested by evidence, but judge behaviour is not visible.",
+      "low": "Plausible, but rests on assumptions."
+    }
+  },
+  "facts": [
+    {
+      "label": "Stage reached",
+      "value": "Accepted, submitted, did not place",
+      "source": "Participant guide opens 'you're accepted'; entry listed on public submissions page"
+    },
+    {
+      "label": "Entry id",
+      "value": "neomatrix369/halo@ft-mistral",
+      "source": "https://whitecircle.com/halo/competition/submissions"
+    },
+    {
+      "label": "Main track",
+      "value": "ft-mistral (Best Mistral post-training)",
+      "source": "Submissions page"
+    },
+    {
+      "label": "Best-use tracks entered",
+      "value": "Modal",
+      "source": "Submissions page: partnerTracks [modal]"
+    },
+    {
+      "label": "Model",
+      "value": "mistralai/Ministral-3-8B-Instruct-2512-BF16 + LoRA (SFT)",
+      "source": "Submissions page"
+    },
+    {
+      "label": "Headline result shown",
+      "value": "Exact stdout match: baseline 0 -> 0.625",
+      "source": "Submissions page result field"
+    },
+    {
+      "label": "Sealed fresh set (own)",
+      "value": "Adapter 0/6, one pass, seed 17, no base run",
+      "source": "Write-up Results table"
+    },
+    {
+      "label": "Training rows",
+      "value": "15 (execution-verified Python programs)",
+      "source": "Submissions page description; write-up"
+    },
+    {
+      "label": "Recorded commit",
+      "value": "b30a55c972 at 2026-12-14 11:04 UTC (about 3 h after cutoff)",
+      "source": "Submissions page updatedAt / repository.commit"
+    },
+    {
+      "label": "Last pre-cutoff commit",
+      "value": "02c6fc03ea, pushed 2026-12-13 10:57 UTC",
+      "source": "GitHub push events on public fork"
+    },
+    {
+      "label": "Cutoff",
+      "value": "Dec 13, 11:59 PM PT = Dec 14, 07:59 UTC",
+      "source": "Guide FAQ"
+    },
+    {
+      "label": "Trajectories",
+      "value": "None at cutoff (added Dec 17)",
+      "source": "Submissions page trajectories: null; manifest at cutoff trajectories: []"
+    },
+    {
+      "label": "Demo field",
+      "value": "Modal app job page (not a try-it demo)",
+      "source": "Submissions page demo field"
+    },
+    {
+      "label": "Video",
+      "value": "None",
+      "source": "Submissions page"
+    },
+    {
+      "label": "Field size",
+      "value": "1,541 entries total; 124 in ft-mistral; 3 placings in that track (about 2.4%)",
+      "source": "Aggregate count of submissions page"
+    },
+    {
+      "label": "Late entries overall",
+      "value": "About 90 of 1,541 (6%) listed with a post-cutoff commit",
+      "source": "Aggregate count of submissions page"
+    }
+  ],
+  "rubric": [
+    {
+      "criterion": "Objective result on your eval and on fresh items",
+      "points": 35,
+      "question": "Does the gain hold on items made after the model was frozen, as the judges measure it?"
+    },
+    {
+      "criterion": "Usefulness",
+      "points": 20,
+      "question": "Does the model get measurably better at something people care about?"
+    },
+    {
+      "criterion": "Data and evals make sense and drive the result",
+      "points": 20,
+      "question": "Is the dataset meaningful, large enough to audit, and clearly the cause of the gain?"
+    },
+    {
+      "criterion": "Write-up",
+      "points": 25,
+      "question": "Clear results, why these benchmarks, real applications tried, no AI slop."
+    }
+  ],
+  "judgeSteps": [
+    "Rerun your eval on base and checkpoint, same sampling, 3 seeds. Must match within noise.",
+    "Fresh items of the same kind, from your generator if you have one. The gain must hold.",
+    "Contamination check: exact and near-duplicate overlap between training data, your eval and fresh items.",
+    "General check: instruction following, knowledge, math, tool use. A clear drop costs points; a large drop disqualifies.",
+    "Data review: a random 100 training rows checked against the write-up.",
+    "Efficiency claims measured on the same serving setup.",
+    "Top 5 per track are retrained from your recipe and seed; steps 1 and 2 repeated."
+  ],
+  "gaps": [
+    {
+      "rank": 1,
+      "title": "Commit recorded after the cutoff",
+      "criterion": "Eligibility / validity (gate before scoring)",
+      "evidence": "Submissions page records commit b30a55c with updatedAt 2026-12-14T11:04:44Z. FAQ: 'What if I commit after the deadline? It doesn't count. We check for commits after ... on GitHub and on HuggingFace.' Space edits also on Dec 14 and Dec 17. submission.yaml §7: the judged commit is 'the last commit that your public fork holds at the cutoff', and the GitHub App 'keeps the time it first saw it'.",
+      "confidence": "high",
+      "confidenceNote": "High that the record is late. By the rule, 02c6fc03ea should be the judged commit; whether the late record was flagged or penalised is unknown.",
+      "type": "procedural",
+      "lesson": "Freeze means freeze. After cutoff, push nothing to any branch or HF repo the competition watches."
+    },
+    {
+      "rank": 2,
+      "title": "Gain did not hold on fresh items",
+      "criterion": "Objective result (35)",
+      "evidence": "Write-up: 'In one sealed pass on six new programs, the adapter scored 0/6 (0%).' Matched study: base 2/12 vs v0.4.1 3/12 (one item). Limitations: 'generalization to new programs unproven.' Judge step 2 tests fresh items.",
+      "confidence": "high",
+      "confidenceNote": "Largest-weight criterion, and your own data predicts the judges' fresh-item result.",
+      "type": "substance",
+      "lesson": "Treat a sealed fresh-set gain as the go/no-go gate for the headline, not an afterthought."
+    },
+    {
+      "rank": 3,
+      "title": "Data too small, eval panels reused for selection",
+      "criterion": "Data and evals (20)",
+      "evidence": "15 training rows; 6 dev and 8 regression rows; about 13 versions compared on the same panels. Write-up: 'Fifteen training rows is a pilot.' v0.4.4 at 30 rows still scored 0/12 on fresh diagnostics. Judge step 5 samples 100 rows. The page's own summary leads with '15 Python programs'.",
+      "confidence": "medium",
+      "confidenceNote": "Medium-high. Note: doubling rows did not fix fresh results, so the gap is diversity and method, not row count alone.",
+      "type": "substance",
+      "lesson": "Build a generator and a verifiable reward first; scale and diversify data from it; never select on the test set."
+    },
+    {
+      "rank": 4,
+      "title": "No named user or real application",
+      "criterion": "Usefulness (20)",
+      "evidence": "Rubric asks 'any real applications you've already tried the model in'. 'What I did and why' frames the work as a capability test; no user, workflow or tried application is named.",
+      "confidence": "medium",
+      "confidenceNote": "Medium-high. Usefulness is judged subjectively.",
+      "type": "substance",
+      "lesson": "Write the usefulness case on day 1 and drop tasks that fail it."
+    },
+    {
+      "rank": 5,
+      "title": "Write-up heavy on audit, light on story",
+      "criterion": "Write-up (25)",
+      "evidence": "About 3,300 words. Large sections on Modal billing to 8 decimals, app counts, hash pins, agent model IDs. Opens with 0% -> 62.5% then immediately 0/6 on new programs. Guide: 'A clean writeup with no ai slop ... do not send us random vibe coded articles.' Write-up discloses an agent prepared the Space.",
+      "confidence": "medium",
+      "confidenceNote": "Judging style is subjective. Honesty is a real strength.",
+      "type": "substance",
+      "lesson": "Lead with problem, fresh result and use. Move audit trail to the repo."
+    },
+    {
+      "rank": 6,
+      "title": "No general-capability evidence",
+      "criterion": "General check (penalty)",
+      "evidence": "Only in-task retention measured: '21 of the 22 retention probes are first-line answers'. Judges run instruction following, knowledge, math, tool use.",
+      "confidence": "low",
+      "confidenceNote": "Unknown risk rather than a known failure. A LoRA on 15 rows is unlikely to cause a large drop.",
+      "type": "substance",
+      "lesson": "Run a small base-vs-tuned general suite and report it."
+    },
+    {
+      "rank": 7,
+      "title": "No trajectories at cutoff",
+      "criterion": "Agent-judged tracks (e.g. best overall)",
+      "evidence": "trajectories: null on the page; trajectories: [] in the cutoff manifest. Rules: 'If you used agents and don't submit your trajectories, you're not in those tracks.'",
+      "confidence": "high",
+      "confidenceNote": "High that you were excluded from those tracks. Low impact on ft-mistral itself.",
+      "type": "procedural",
+      "lesson": "Turn on session export on day 1."
+    },
+    {
+      "rank": 8,
+      "title": "Modal use was plain, demo was not usable",
+      "criterion": "Best use of Modal (subjective) / showcase",
+      "evidence": "One H100 per job, about $20 metered, standard train and eval jobs. Demo field is a Modal job page. Guide: 'A demo people can try makes it much stronger.'",
+      "confidence": "medium",
+      "confidenceNote": "Best-use is judged on how interesting the use is; yours was functional but generic.",
+      "type": "substance",
+      "lesson": "Use the partner where it is load-bearing for the task, and show it."
+    },
+    {
+      "rank": 9,
+      "title": "Rerun fragility from strict version pins",
+      "criterion": "Reproducibility",
+      "evidence": "run.command raises unless torch, transformers, tokenizers and peft match exact versions; the rerun installs nothing.",
+      "confidence": "low",
+      "confidenceNote": "Not verified against the 1.3.0 image.",
+      "type": "procedural",
+      "lesson": "Dry-run on the exact public image, tokenless, no installs."
+    }
+  ],
+  "strengths": [
+    "Pinned model, dataset and adapter revisions",
+    "Base and adapter scored by one command, 3 seeds",
+    "Execution-verified labels",
+    "Explicit, honest limitations",
+    "All required manifest fields present; model, data, Space and X post public before cutoff"
+  ],
+  "trackGuidance": {
+    "intro": "Partner best-use prizes are not separate projects. One Halo project competes for its main track and every partner it genuinely uses, if each is disclosed in 'Platforms used' with what ran where, how much and why. Your task, predicting exact Python stdout, is naturally verifiable by execution. That is the thread through every suggestion below.",
+    "items": [
+      {
+        "track": "Best Mistral post-training (ft-mistral)",
+        "partner": "Mistral",
+        "kind": "main",
+        "entered": true,
+        "fit": "high",
+        "whatTheyReward": "Result on your eval and fresh items, usefulness, data quality, write-up.",
+        "whatYouDid": "SFT LoRA on 15 rows; 0 -> 62.5% on 8 regression rows; 0/6 sealed.",
+        "aligned": [
+          "Switch from SFT on 15 rows to GRPO with an execution reward: run the program, reward exact stdout. Halo supports GRPO and verifiable code rewards.",
+          "Use a program generator so judges can draw fresh items from it (judge step 2 prefers this).",
+          "Frame usefulness as a local assistant that predicts output without running untrusted code, for code review, teaching or debugging. Show one real session.",
+          "Report a general-skills check for base vs tuned."
+        ],
+        "traction": "Side-by-side demo: paste code, see base, tuned and real output. That is the story judges and X readers grasp in seconds."
+      },
+      {
+        "track": "Best HuggingFace post-training (ft-hf)",
+        "partner": "HuggingFace",
+        "kind": "main",
+        "entered": false,
+        "fit": "medium",
+        "whatTheyReward": "Same post-training rubric, any small HF model not covered by partner tracks (e.g. Qwen).",
+        "whatYouDid": "Not entered.",
+        "aligned": [
+          "The same recipe on a small model (around 1-4B) fits the 'build for local use' hint and runs cheaply.",
+          "Use HF Jobs credits for training and a GPU Space for a live demo.",
+          "Check the rules before entering two tracks with closely related work; one submission per track is judged."
+        ],
+        "traction": "A Gradio Space with the tuned model running is the most direct 'try it' artefact."
+      },
+      {
+        "track": "Best use of Modal",
+        "partner": "Modal",
+        "kind": "best-use",
+        "entered": true,
+        "fit": "high",
+        "whatTheyReward": "Most interesting use of serverless GPUs and sandboxes inside the project.",
+        "whatYouDid": "Single-H100 train and eval jobs, about $20.",
+        "aligned": [
+          "Modal Sandboxes to execute generated programs at scale for labels; execution is the core of your task, so the partner becomes load-bearing.",
+          "--halo-rollout-backend modal for GRPO rollouts that run the model's predicted program safely.",
+          "Parallel sweeps and ablations across data size, LoRA rank and method, with a results table.",
+          "Host the demo endpoint on Modal and disclose GPU hours per stage."
+        ],
+        "traction": "A short 'how we used Modal' section with numbers: programs executed, sandboxes, GPU hours, cost."
+      },
+      {
+        "track": "Best use of Baseten",
+        "partner": "Baseten",
+        "kind": "best-use",
+        "entered": false,
+        "fit": "medium",
+        "whatTheyReward": "Sandboxes for rollouts and Model APIs for data generation.",
+        "whatYouDid": "Not used.",
+        "aligned": [
+          "--halo-rollout-backend baseten as an alternative sandbox for execution rewards.",
+          "Model APIs to generate diverse Python programs at scale."
+        ],
+        "traction": "Only worth it if Baseten does real work; do not add a partner for the badge."
+      },
+      {
+        "track": "Best use of Token Factory (and Tavily)",
+        "partner": "Nebius Token Factory",
+        "kind": "best-use",
+        "entered": false,
+        "fit": "high",
+        "whatTheyReward": "Synthetic training data from open models, and judging base vs tuned on the same prompts.",
+        "whatYouDid": "Not used.",
+        "aligned": [
+          "Have large open models write varied Python programs across features (closures, iterators, recursion, formatting). Execution supplies the label, so no label noise.",
+          "Use a judge model to filter trivial or duplicate programs before training."
+        ],
+        "traction": "Shows the data pipeline, which directly lifts the Data and evals score."
+      },
+      {
+        "track": "Best use of OpenRouter",
+        "partner": "OpenRouter",
+        "kind": "best-use",
+        "entered": false,
+        "fit": "medium",
+        "whatTheyReward": "Many models behind one API for data generation and judging.",
+        "whatYouDid": "Not used.",
+        "aligned": [
+          "Generate programs from several model families for diversity.",
+          "Report frontier models as reference points on the same fresh set, so the tuned 8B is placed in context."
+        ],
+        "traction": "A 'small local model vs frontier API' chart is a strong, shareable result."
+      },
+      {
+        "track": "Best use of Firecrawl",
+        "partner": "Firecrawl",
+        "kind": "best-use",
+        "entered": false,
+        "fit": "medium",
+        "whatTheyReward": "Real-world data for datasets and evals.",
+        "whatYouDid": "Not used.",
+        "aligned": [
+          "Pull real Python snippets from docs and Q&A sources (Firecrawl Alexandria, Stack Exchange) for a realistic eval set. This answers the usefulness question with real code, not toy programs."
+        ],
+        "traction": "Real-world eval items make the result more credible."
+      },
+      {
+        "track": "Best use of Lovable",
+        "partner": "Lovable",
+        "kind": "best-use",
+        "entered": false,
+        "fit": "medium",
+        "whatTheyReward": "Showcasing results, or useful tools for Halo users.",
+        "whatYouDid": "Write-up on an HF Space.",
+        "aligned": [
+          "Host a cleaner write-up plus an interactive results dashboard (base vs tuned per example, fresh vs regression).",
+          "Or a small tool for Halo users, such as an eval-run comparison viewer."
+        ],
+        "traction": "A polished, readable page directly helps the 25-point write-up score."
+      },
+      {
+        "track": "Best use of White Circle",
+        "partner": "White Circle",
+        "kind": "best-use",
+        "entered": false,
+        "fit": "low",
+        "whatTheyReward": "White Circle policies as the RL reward on agent trajectories; reward-hacking detection.",
+        "whatYouDid": "Not used.",
+        "aligned": [
+          "Weak fit for single-turn stdout prediction. A fit exists only if the task became agentic, for example a tool-using agent that may run code, rewarded for correct prediction and penalised by policy for 'claiming to have executed' or hard-coding outputs."
+        ],
+        "traction": "Only pursue if the project naturally becomes multi-turn."
+      },
+      {
+        "track": "Best overall (AWS)",
+        "partner": "AWS",
+        "kind": "overall",
+        "entered": false,
+        "fit": "low",
+        "whatTheyReward": "Picked across all tracks; nothing extra to do. Agent-judged elements need trajectories.",
+        "whatYouDid": "Ineligible for trajectory-judged consideration: no trajectories at cutoff.",
+        "aligned": [
+          "Attach redacted trajectories from day 1.",
+          "A strong fresh-item result plus a usable demo is the minimum to be considered."
+        ],
+        "traction": "Comes from the main-track work, not extra effort."
+      },
+      {
+        "track": "Daytona / Linkup",
+        "partner": "Daytona, Linkup",
+        "kind": "best-use",
+        "entered": false,
+        "fit": "low",
+        "whatTheyReward": "Listed in the best-use table without details in the material reviewed.",
+        "whatYouDid": "Not used.",
+        "aligned": [
+          "Daytona could play the same sandbox role as Modal for executing programs. Check the partner page before relying on this."
+        ],
+        "traction": "Unknown; verify criteria first."
+      }
+    ]
+  },
+  "plan": [
+    {
+      "phase": "Eligibility",
+      "action": "Read terms: region, employer conflicts, team rules, one application, cutoff in UTC. Collect linked proof of models you have trained.",
+      "criterion": "Acceptance",
+      "time": "1-2 h"
+    },
+    {
+      "phase": "Kick-off",
+      "action": "Turn every manifest field and 'not judged if' line into a checklist.",
+      "criterion": "Validity",
+      "time": "1 h"
+    },
+    {
+      "phase": "Kick-off",
+      "action": "Write the usefulness case: who, what fails today, why it matters. Drop tasks that fail it.",
+      "criterion": "Usefulness (20)",
+      "time": "2 h"
+    },
+    {
+      "phase": "Kick-off",
+      "action": "Pick partners where they do real work for this task. Plan the 'Platforms used' numbers you will report.",
+      "criterion": "Best-use tracks",
+      "time": "1 h"
+    },
+    {
+      "phase": "Build",
+      "action": "Build a generator for train and eval items and a verifiable reward. Fix train / dev / sealed splits before any tuning.",
+      "criterion": "Result (35), Data (20)",
+      "time": "0.5-1 day"
+    },
+    {
+      "phase": "Build",
+      "action": "Scale and diversify data from the generator. Run dedup and overlap checks.",
+      "criterion": "Data (20)",
+      "time": "1-3 days"
+    },
+    {
+      "phase": "Build",
+      "action": "Compare methods (SFT vs GRPO) on dev only. Gate the headline on a sealed fresh-set gain with intervals.",
+      "criterion": "Result (35)",
+      "time": "Ongoing"
+    },
+    {
+      "phase": "Build",
+      "action": "Run a small general-skills check base vs tuned.",
+      "criterion": "General check",
+      "time": "2-4 h"
+    },
+    {
+      "phase": "Build",
+      "action": "Enable agent session export with secret scanning from day 1.",
+      "criterion": "Trajectory tracks",
+      "time": "30 min"
+    },
+    {
+      "phase": "Showcase",
+      "action": "Build a try-it demo: base vs tuned vs ground truth.",
+      "criterion": "Write-up (25), Usefulness (20)",
+      "time": "0.5 day"
+    },
+    {
+      "phase": "Write-up",
+      "action": "About 1,200 words in your own voice: problem, method, fresh result, real use, limits, reproduce, platforms. Audit detail lives in the repo.",
+      "criterion": "Write-up (25)",
+      "time": "1 day"
+    },
+    {
+      "phase": "Freeze -24 h",
+      "action": "Publish model, data, Space, X post; final_review: true; push final commit.",
+      "criterion": "Validity",
+      "time": "2 h"
+    },
+    {
+      "phase": "Freeze -4 h",
+      "action": "Clean-clone, tokenless, no-install dry run on the exact public image.",
+      "criterion": "Reproducibility",
+      "time": "1 h"
+    },
+    {
+      "phase": "After cutoff",
+      "action": "Push nothing to watched branches or HF repos. Put extras on a separate, unwatched branch.",
+      "criterion": "Validity",
+      "time": "0"
+    }
+  ],
+  "checklist": [
+    {
+      "group": "Validity",
+      "item": "Every required manifest field filled; track ID spelled exactly"
+    },
+    {
+      "group": "Validity",
+      "item": "final_review: true on the submitted commit"
+    },
+    {
+      "group": "Validity",
+      "item": "Model and datasets public, cards name the competition and link the write-up"
+    },
+    {
+      "group": "Validity",
+      "item": "Write-up public without sign-in; X post links to it"
+    },
+    {
+      "group": "Validity",
+      "item": "Final commit pushed at least 24 h before cutoff"
+    },
+    {
+      "group": "Validity",
+      "item": "No pushes to watched GitHub branches or HF repos after cutoff"
+    },
+    {
+      "group": "Reproducibility",
+      "item": "One command scores base and tuned, 3 seeds, same settings"
+    },
+    {
+      "group": "Reproducibility",
+      "item": "Dry run from a fresh clone on the public image, no tokens, no installs, under 30 min"
+    },
+    {
+      "group": "Result",
+      "item": "Gain holds on a sealed fresh set generated after freezing the model"
+    },
+    {
+      "group": "Result",
+      "item": "Generator exists so judges can make fresh items"
+    },
+    {
+      "group": "Data",
+      "item": "Train / dev / sealed splits fixed before tuning; no selection on sealed items"
+    },
+    {
+      "group": "Data",
+      "item": "Dedup and near-duplicate overlap check reported"
+    },
+    {
+      "group": "Data",
+      "item": "Enough rows that a 100-row audit is meaningful"
+    },
+    {
+      "group": "General check",
+      "item": "Instruction following, knowledge, math, tool use: base vs tuned reported"
+    },
+    {
+      "group": "Usefulness",
+      "item": "Named user and one real application tried"
+    },
+    {
+      "group": "Showcase",
+      "item": "Try-it demo, not a job dashboard"
+    },
+    {
+      "group": "Write-up",
+      "item": "Story readable in 2 minutes; in your own voice; audit detail linked, not inline"
+    },
+    {
+      "group": "Partners",
+      "item": "'Platforms used' lists each partner with what ran where, how much, why"
+    },
+    {
+      "group": "Agents",
+      "item": "Redacted trajectories attached"
+    }
+  ],
+  "tracker": [
+    {
+      "competition": "Halo 2026",
+      "track": "ft-mistral (+ Modal best-use)",
+      "status": "Accepted, submitted, not placed",
+      "criteriaAddressed": "Required fields, public artefacts, 3-seed matched eval, honest limits",
+      "criteriaMissed": "Fresh-item result, data diversity, usefulness case, concise write-up, trajectories, on-time freeze",
+      "recurringGap": "Rigour over substance: a thorough audit of a small claim"
+    }
+  ],
+  "openQuestions": [
+    "Which commit did White Circle judge: 02c6fc03ea or b30a55c? Was the entry marked late?",
+    "Were you contacted between Dec 14 and Dec 20 to fix a rerun?",
+    "Were you in the top 5 for ft-mistral (triggers a retrain)?",
+    "Did the official image for your base_commit match your version pins?",
+    "Any per-criterion scores, even one, would turn inferences into facts.",
+    "Do you recall why pushes happened after the cutoff (time-zone confusion: 11:59 PM PT is 07:59 UTC)?"
+  ],
+  "sources": [
+    {
+      "label": "Public submissions page",
+      "url": "https://whitecircle.com/halo/competition/submissions"
+    },
+    {
+      "label": "Competition page",
+      "url": "https://whitecircle.com/halo/competition"
+    },
+    {
+      "label": "Terms",
+      "url": "https://www.whitecircle.com/halo/competition/terms"
+    },
+    {
+      "label": "How to submit (Notion)",
+      "url": "https://whitecircle.notion.site/How-to-submit-426c3dbe979081f7af37c3387c946dd8"
+    },
+    {
+      "label": "Participant guide (Notion)",
+      "url": "https://whitecircle.notion.site/Halo-Competition-Participant-Guide-426c3dbe979081339184c8e3efef870d"
+    },
+    {
+      "label": "Official Halo repo",
+      "url": "https://github.com/whitecircle/halo"
+    },
+    {
+      "label": "Your fork, ft-mistral",
+      "url": "https://github.com/neomatrix369/halo/tree/ft-mistral"
+    },
+    {
+      "label": "Your write-up Space",
+      "url": "https://huggingface.co/spaces/neomatrix369/python-output-precisely"
+    },
+    {
+      "label": "Your adapter (rev f47edd8)",
+      "url": "https://huggingface.co/neomatrix369/white-circle-halo-ministral-8b-output-prediction-v041/tree/f47edd8bd539aaf7bf191f5fe879368168f85d8d"
+    },
+    {
+      "label": "Your dataset (rev 090bd91)",
+      "url": "https://huggingface.co/datasets/neomatrix369/white-circle-halo-output-prediction-v041/tree/090bd911b30d14b34aa3e80b91fdad362e42044b"
+    },
+    {
+      "label": "Your X post",
+      "url": "https://x.com/theNeomatrix369/status/2131877465014305215"
+    }
+  ],
+  "brief": {
+    "summary": "The original request, kept so the artefact can be reused as a template for the next post-mortem.",
+    "context": "Entered the White Circle Halo competition (whitecircle.com/halo) and did not make the cut. No organiser feedback. Goal: understand likely reasons and build a reusable plan for future competitions.",
+    "inputs": [
+      "Halo rules and judging criteria (Terms, competition page, participant guide, How to submit, official submission.yaml).",
+      "Own submission: public fork neomatrix369/halo, branch ft-mistral; write-up Space; HF model and dataset.",
+      "Public submissions page, used only for own entry and aggregate counts."
+    ],
+    "objectives": [
+      "Rank the most likely reasons the entry did not progress, each based on the criteria and own material, each labelled as an inference.",
+      "Produce a plan for similar competitions: eligibility check, timeline, rubric mapped to judging criteria, pre-submission checklist.",
+      "Track several applications in one table: status, criteria addressed, criteria missed, recurring gaps.",
+      "Give per-sponsor and per-track suggestions aligned with the own submission."
+    ],
+    "boundaries": [
+      "Do not reproduce, summarise or copy other entrants' submissions.",
+      "Do not use published winner write-ups as reference.",
+      "Do not write answers to paste into a submission.",
+      "Give generalisable lessons from the rules and own material."
+    ],
+    "style": "Analytical and direct. Plain English. Short sentences. Honest and constructive. Label confidence high / medium / low.",
+    "format": [
+      "Section 1, Likely gaps: ranked; criterion, evidence, confidence.",
+      "Section 2, Future-competition plan: Phase | Action | Criterion addressed | Time needed.",
+      "Section 3, Open questions."
+    ]
+  },
+  "method": {
+    "steps": [
+      "Read the attached PDF: it is the winners announcement (titles and links), not the rules. No winner write-ups were opened.",
+      "Fetched the public competition page and Terms; read submission.yaml, SUBMISSION.md and README on the official competition branch.",
+      "Pulled the Notion participant guide and How to submit pages through Notion's public page API (the pages need JavaScript in a browser).",
+      "Inspected the public fork's branches, push events and commit history around the cutoff; read the manifest and write-up as they stood at the last pre-cutoff commit.",
+      "Checked the HF model, dataset and Space for visibility and post-cutoff edits.",
+      "Extracted the own entry from the public submissions page JSON, and computed only aggregate counts across entries."
+    ],
+    "notUsed": [
+      "Other entrants' submissions or write-ups (only counts and timestamps were aggregated).",
+      "Winner write-ups.",
+      "An unverified third-party repo claiming the rubric weights; the weights shown come from the official guide."
+    ],
+    "limits": [
+      "No organiser feedback or scores.",
+      "The local project folder was blocked by macOS permissions; all evidence came from public sources.",
+      "Judge behaviour after the cutoff (which commit was judged, whether a rerun ran) is not visible."
+    ]
+  },
+  "corrections": [
+    {
+      "was": "Assumed it was unknown whether the application or the submission failed; listed application-rejection reasons first.",
+      "now": "The guide confirms acceptance and the fork shows a submission. Application-stage reasons are kept only as a reusable reference.",
+      "why": "Participant guide and fork evidence."
+    },
+    {
+      "was": "Treated the judged commit as 02c6fc03ea (Dec 13) and rated post-cutoff pushes Low.",
+      "now": "The submissions page records b30a55c at Dec 14 11:04 UTC. Post-cutoff risk raised to the top procedural risk.",
+      "why": "Submissions page updatedAt and repository.commit."
+    },
+    {
+      "was": "Advised scaling data as the main fix.",
+      "now": "Scaling from 15 to 30 rows (v0.4.4, v0.4.8-v0.4.11) did not fix fresh results. The fix is diversity, a generator and a verifiable reward method.",
+      "why": "Write-up version table."
+    }
+  ],
+  "applicationStage": {
+    "note": "Superseded for Halo (you were accepted). Kept because it applies to the application stage of future competitions.",
+    "items": [
+      {
+        "criterion": "Proven experience training or optimising models",
+        "evidence": "Terms §2.1: acceptance is 'primarily on the basis of their experience in training or optimizing models'. FAQ: 'Tell us what you've trained, built or published, and link to it.'",
+        "confidence": "medium"
+      },
+      {
+        "criterion": "Each team member accepted separately",
+        "evidence": "Terms §2.3: 'Each Team member must be accepted individually.'",
+        "confidence": "low"
+      },
+      {
+        "criterion": "Admin and eligibility",
+        "evidence": "Terms §2.2: one application per person, real name, accurate details; §1.2 sanctioned regions; applications closed Nov 30.",
+        "confidence": "low"
+      },
+      {
+        "criterion": "Selectivity",
+        "evidence": "Applicant count and acceptance rate never published; organisers 'are not required to give reasons'.",
+        "confidence": "low"
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "rule": "Judged submission is the last commit your public fork holds at the cutoff on the branch SUBMISSION.md names. An earlier commit is not judged, even if better.",
+      "source": "submission.yaml §7",
+      "status": "met",
+      "note": "02c6fc03ea was on the fork at cutoff; later pushes followed."
+    },
+    {
+      "rule": "The GitHub App reads each branch about every 30 minutes and keeps the time it first saw a commit.",
+      "source": "submission.yaml §7",
+      "status": "risk",
+      "note": "Explains why the page shows b30a55c at 11:04 UTC."
+    },
+    {
+      "rule": "Push nothing after the cutoff, to GitHub or to HuggingFace.",
+      "source": "submission.yaml §7; FAQ",
+      "status": "missed",
+      "note": "Pushes Dec 14 and Dec 17-18; Space edits Dec 14 and Dec 17."
+    },
+    {
+      "rule": "final_review: true in the judged commit; makes writeup required.",
+      "source": "submission.yaml §7",
+      "status": "met",
+      "note": ""
+    },
+    {
+      "rule": "Writeup public on HF Space or Lovable, no sign-in; covers what and why, method, results, reproduce, third-party materials, team lead, Platforms used.",
+      "source": "submission.yaml §7",
+      "status": "met",
+      "note": ""
+    },
+    {
+      "rule": "Model and datasets public with proper cards before the cutoff.",
+      "source": "Post-training page",
+      "status": "met",
+      "note": "Public by Dec 10."
+    },
+    {
+      "rule": "X post linking the writeup (finetune.post).",
+      "source": "submission.yaml §5",
+      "status": "met",
+      "note": ""
+    },
+    {
+      "rule": "ONE command scores base and tuned model; clean checkout; public image of base_commit's release; no tokens; installs nothing; 30-minute limit apart from training and evaluation.",
+      "source": "submission.yaml §2",
+      "status": "risk",
+      "note": "Strict version pins raise if the image differs; not verified."
+    },
+    {
+      "rule": "Every partner in partner_tracks also disclosed in 'Platforms used': what ran where, how much, why.",
+      "source": "submission.yaml §6",
+      "status": "met",
+      "note": "Modal disclosed."
+    },
+    {
+      "rule": "If you used agents and don't submit trajectories, you're not in agent-judged tracks; the submission is still judged.",
+      "source": "submission.yaml §7",
+      "status": "missed",
+      "note": "trajectories: [] at cutoff."
+    },
+    {
+      "rule": "builds_on: you only get credit for what you add on top.",
+      "source": "submission.yaml §7",
+      "status": "met",
+      "note": ""
+    },
+    {
+      "rule": "No file over 10 MB; changed files under 100 MB including history; no symlinks or submodules.",
+      "source": "FAQ",
+      "status": "met",
+      "note": "No evidence of a breach."
+    }
+  ],
+  "results": {
+    "note": "Self-reported in the write-up. Exact-match on stdout. Training seed 42; eval seeds 17, 29, 43 unless noted.",
+    "headline": [
+      {
+        "split": "Development (used to select)",
+        "base": "0/6",
+        "tuned": "6/6",
+        "change": "+100 pp"
+      },
+      {
+        "split": "Regression (headline)",
+        "base": "0/8",
+        "tuned": "5/8",
+        "change": "+62.5 pp"
+      },
+      {
+        "split": "Original diagnostics",
+        "base": "0/12",
+        "tuned": "4/12",
+        "change": "+33.3 pp"
+      },
+      {
+        "split": "Matched v0.4.4 study",
+        "base": "2/12",
+        "tuned": "3/12",
+        "change": "+8.3 pp"
+      },
+      {
+        "split": "Base-correct retention",
+        "base": "22/22",
+        "tuned": "22/22",
+        "change": "0"
+      },
+      {
+        "split": "Sealed final (one pass, seed 17)",
+        "base": "no run",
+        "tuned": "0/6",
+        "change": "no comparison"
+      }
+    ],
+    "versions": [
+      {
+        "version": "v0.1",
+        "rows": "12",
+        "dev": "4/6",
+        "regression": "3/8",
+        "fresh": ""
+      },
+      {
+        "version": "v0.2",
+        "rows": "",
+        "dev": "4/6",
+        "regression": "4/8",
+        "fresh": ""
+      },
+      {
+        "version": "v0.3",
+        "rows": "",
+        "dev": "6/6",
+        "regression": "4/8",
+        "fresh": "sealed 0/6"
+      },
+      {
+        "version": "v0.4",
+        "rows": "",
+        "dev": "5/6",
+        "regression": "5/8",
+        "fresh": ""
+      },
+      {
+        "version": "v0.4.1 (selected)",
+        "rows": "15",
+        "dev": "6/6",
+        "regression": "5/8",
+        "fresh": "sealed 0/6"
+      },
+      {
+        "version": "v0.4.2",
+        "rows": "19",
+        "dev": "",
+        "regression": "5/8",
+        "fresh": "diagnostics 3/12"
+      },
+      {
+        "version": "v0.4.3",
+        "rows": "15",
+        "dev": "",
+        "regression": "5/8",
+        "fresh": "0/12"
+      },
+      {
+        "version": "v0.4.4",
+        "rows": "30",
+        "dev": "",
+        "regression": "4/8",
+        "fresh": "0/12"
+      },
+      {
+        "version": "v0.4.8",
+        "rows": "30",
+        "dev": "",
+        "regression": "",
+        "fresh": "0/12; protected 19/20"
+      },
+      {
+        "version": "v0.4.9",
+        "rows": "30",
+        "dev": "",
+        "regression": "",
+        "fresh": "0/12; protected 17/20"
+      },
+      {
+        "version": "v0.4.10",
+        "rows": "30",
+        "dev": "",
+        "regression": "",
+        "fresh": "1/12; protected 19/20"
+      },
+      {
+        "version": "v0.4.11",
+        "rows": "30",
+        "dev": "",
+        "regression": "",
+        "fresh": "2/12; protected 19/20"
+      }
+    ],
+    "takeaway": "Dev and regression rose by selecting on the same small panels. Fresh-item scores stayed at 0-2 of 12 across every variant, including 30-row versions."
+  },
+  "timeline": [
+    {
+      "when": "2026-12-01",
+      "event": "Competition starts."
+    },
+    {
+      "when": "2026-12-04 01:56 UTC",
+      "event": "First commit on the submission branch."
+    },
+    {
+      "when": "2026-12-09/10",
+      "event": "v0.1 to v0.4.4 trained and compared; model and dataset published."
+    },
+    {
+      "when": "2026-12-11/12",
+      "event": "Manifest filled, Modal best-use entered, Space write-up and X post published, final review recorded."
+    },
+    {
+      "when": "2026-12-13 10:57 UTC",
+      "event": "02c6fc03ea pushed: last pre-cutoff commit."
+    },
+    {
+      "when": "2026-12-14 07:59 UTC",
+      "event": "Cutoff (Dec 13, 11:59 PM PT)."
+    },
+    {
+      "when": "2026-12-14 10:36-11:04 UTC",
+      "event": "Four write-up/Space commits pushed (cbb208d to b30a55c). Page records b30a55c."
+    },
+    {
+      "when": "2026-12-14 to 20",
+      "event": "Judges rerun and score."
+    },
+    {
+      "when": "2026-12-17",
+      "event": "ea6c0cd: trajectory logs linked as a post-deadline supplement."
+    },
+    {
+      "when": "2026-12-21",
+      "event": "Winners announced."
+    }
+  ],
+  "activity": {
+    "title": "Entries by last-update hour, Dec 14 (UTC)",
+    "note": "Aggregate of all 1,541 entries on the submissions page. Activity collapses after the 07:59 UTC cutoff, so the cutoff was enforced. Your entry sits in the 11:00 bar.",
+    "unit": "entries",
+    "highlight": "11",
+    "series": [
+      {
+        "label": "00",
+        "value": 66
+      },
+      {
+        "label": "01",
+        "value": 23
+      },
+      {
+        "label": "02",
+        "value": 51
+      },
+      {
+        "label": "03",
+        "value": 35
+      },
+      {
+        "label": "04",
+        "value": 82
+      },
+      {
+        "label": "05",
+        "value": 64
+      },
+      {
+        "label": "06",
+        "value": 84
+      },
+      {
+        "label": "07",
+        "value": 163
+      },
+      {
+        "label": "08",
+        "value": 21
+      },
+      {
+        "label": "09",
+        "value": 0
+      },
+      {
+        "label": "10",
+        "value": 1
+      },
+      {
+        "label": "11",
+        "value": 6
+      },
+      {
+        "label": "12",
+        "value": 3
+      },
+      {
+        "label": "13",
+        "value": 2
+      },
+      {
+        "label": "14",
+        "value": 7
+      }
+    ]
+  },
+  "competition": {
+    "name": "White Circle Halo Competition",
+    "dates": "Dec 1-13; cutoff Dec 13 11:59 PM PT (Dec 14 07:59 UTC); judging Dec 14-20; winners Dec 21",
+    "rule": "Everything runs on Halo (whitehalo 1.3.0). A submission that doesn't use Halo can't win.",
+    "prizes": [
+      "Best overall (AWS): $30k / $15k / $10k cash",
+      "Every one of 22 tracks: $5k / $3k / $1k cash, plus a partner prize",
+      "Ties: earlier submission wins; judged tracks may split"
+    ],
+    "tracks": [
+      "Optimization: gpt-oss, Gemma, Mistral, Inkling, Muse, Nemotron, HuggingFace (7)",
+      "Post-training: gpt-oss, Gemma, Mistral, Inkling, Muse, Nemotron, HuggingFace (7)",
+      "Best use: Modal, Baseten, Token Factory, OpenRouter, Lovable, Firecrawl, White Circle (7)",
+      "Best overall project, picked by AWS (1)"
+    ]
+  },
+  "quickScore": {
+    "note": "Fast 0-2 gate before the weighted self-score. Anything below 2 on lines 1-2 risks not being judged at all.",
+    "items": [
+      "Valid: every required field filled and every artefact public.",
+      "Reproducible: a fresh clone gives a result close to yours.",
+      "Measured gain beats the baseline on 3 seeds, on fresh items.",
+      "No overlap between training and eval data, and you can show it.",
+      "Useful: a named user with a named problem.",
+      "Your own contribution is clear and separate from builds_on.",
+      "Partner use disclosed, with trajectories attached."
+    ]
+  },
+  "pending": [
+    "Check which Halo release base_commit 2e91de0e sits on (1.3.0 or 1.3.1), and whether the version pins in run.command match that image.",
+    "Ask White Circle which commit was judged and whether the entry was marked late."
+  ],
+  "playbook": {
+    "tabLabel": "Halo playbook",
+    "title": "How we could have post-trained this project with everything Halo gave us",
+    "intro": "Same task (predict the exact stdout of short Python programs), same model (Ministral 3 8B), same deadline. This tab maps every track, platform and credit we had onto a concrete recipe, and says which judge step and rubric points each part would have earned. It is built only from the official guide pages, the Halo repo docs and our own submission.",
+    "caveat": "This is a counterfactual plan, not a claim about what would have won. Credit-to-partner mappings marked 'inferred' come from the description column of the Credits page, because the partner names render as links that the export did not capture.",
+    "keyInsight": {
+      "title": "The one technical insight that changes the plan",
+      "text": "GRPO learns only from groups where some completions score higher than others. Halo's offline GRPO doc says a tied group gets advantage 0, and its own Ministral 3 run saw 1,304 of 1,400 GSM8K groups tie. Our base model scored 0/8 on the headline set, so plain GRPO on those items would learn nothing. The fix: (1) SFT warm-start on a large generated set, (2) a curriculum mixing items the base sometimes gets right (our 22 base-correct retention probes prove they exist), and (3) a shaped reward (line-level match plus exact match) so near-misses rank above wrong answers.",
+      "sources": [
+        "Halo agent-docs/training-methods/grpo/offline.md",
+        "Halo agent-docs/models/ministral3.md",
+        "Our write-up: base 0/8 headline, 22/22 base-correct retention"
+      ]
+    },
+    "context": {
+      "verdict": "Enough to design the full recipe and the track strategy. Not enough to promise it runs first time: two Halo facts for Ministral 3 are documented as untested, and per-partner setup pages were not read.",
+      "covered": [
+        {
+          "source": "Post-training page",
+          "url": "https://whitecircle.notion.site/426c3dbe9790812fb3bdc4af48a98549",
+          "gives": "Rubric 35/20/20/25, the seven judge steps, supported methods (SFT, DPO, SMPO, KTO, GRPO, Offline GRPO, SDPG, reward modeling), the 30-minute setup limit, 'build for local use'"
+        },
+        {
+          "source": "Best-use page",
+          "url": "https://whitecircle.notion.site/426c3dbe979081c89ab5fd38f590bbaf",
+          "gives": "One project enters every partner track it uses; partner roles; the rollout-backend flag; 'Platforms used' must say what ran where and how much"
+        },
+        {
+          "source": "Credits page",
+          "url": "https://whitecircle.notion.site/426c3dbe9790812b8c90e68c7f968853",
+          "gives": "Per-participant credit amounts and what each is for"
+        },
+        {
+          "source": "Compute page",
+          "url": "https://whitecircle.notion.site/426c3dbe97908164a6e6f1211cb61786",
+          "gives": "Modal H100 about $3.95/h, so $200 is about 50 H100-hours; move data generation and judging to APIs; code execution to sandboxes"
+        },
+        {
+          "source": "White Circle page",
+          "url": "https://whitecircle.notion.site/426c3dbe979081c4b51bdce860efddc7",
+          "gives": "Reward term setup, scoring rules, reward-hacking policies, 'show the hack without the policy, and the policy preventing it'"
+        },
+        {
+          "source": "Halo docs: Ministral 3",
+          "url": "https://github.com/whitecircle/halo/blob/competition/agent-docs/models/ministral3.md",
+          "gives": "Configs for 8B: SFT full, SMPO, DPO, offline GRPO; online GRPO needs full-weight sync (no adapter sync); vLLM needs --config-format mistral past 16,384 tokens"
+        },
+        {
+          "source": "Halo docs: GRPO, rewards, sandboxes",
+          "url": "https://github.com/whitecircle/halo/tree/competition/agent-docs/training-methods",
+          "gives": "Offline/online/environmental GRPO trade-offs, reward terms, sandbox backends local/modal/baseten/daytona"
+        },
+        {
+          "source": "Our submission and write-up",
+          "url": "https://huggingface.co/spaces/neomatrix369/python-output-precisely",
+          "gives": "Baseline numbers, what failed (0/6 sealed, 30 rows still 0/12 fresh), Modal spend about $20 of $200"
+        }
+      ],
+      "missing": [
+        {
+          "item": "Offline GRPO on the Ministral 3 release",
+          "why": "Halo's doc says the recipe 'has not run on a release with the chunked scorer'",
+          "impact": "Medium: budget a 1-hour smoke test before relying on it; fall back to DPO/SMPO pairs"
+        },
+        {
+          "item": "Per-partner credit pages (Modal, Baseten, Nebius, OpenRouter, Firecrawl, Lovable, Daytona)",
+          "why": "Listed as subpages; not exported",
+          "impact": "Low: setup detail only"
+        },
+        {
+          "item": "Halo x White Circle cookbook",
+          "why": "Linked, not read",
+          "impact": "Low-medium: only matters for the agentic variant"
+        },
+        {
+          "item": "Docs version vs Halo 1.3.0",
+          "why": "Docs read from the competition branch today, which may be newer than the 1.3.0 image",
+          "impact": "Medium: check each config exists in the 1.3.0 tag"
+        },
+        {
+          "item": "Discord announcements and rule clarifications",
+          "why": "Not accessible",
+          "impact": "Unknown"
+        }
+      ]
+    },
+    "constraints": [
+      {
+        "text": "Everything runs on Halo 1.3.0 (whitehalo 1.3.0). Pre-releases are not supported.",
+        "source": "Participant guide"
+      },
+      {
+        "text": "Halo needs Hopper or Blackwell GPUs; use Modal or HF Jobs. Modal gives up to 8 GPUs per container.",
+        "source": "Compute page"
+      },
+      {
+        "text": "Ministral 3 8B has Halo recipes for SFT (full), SMPO, DPO and offline GRPO. LoRA recipe targets only the language model by regex.",
+        "source": "Halo ministral3.md"
+      },
+      {
+        "text": "Online and environmental GRPO on Ministral 3 take a full-weight sync; adapter sync is refused. Launch vLLM with --config-format mistral.",
+        "source": "Halo ministral3.md, rollout-servers.md"
+      },
+      {
+        "text": "Online GRPO's built-in accuracy reward is exact match on the last \\boxed{...}. Multi-line stdout needs either a boxed wrapper or a custom reward.",
+        "source": "Halo grpo/online.md"
+      },
+      {
+        "text": "Offline GRPO rows hold a prompt, 4-16 completions and their rewards. Tied groups teach nothing.",
+        "source": "Halo grpo/offline.md"
+      },
+      {
+        "text": "Judges' setup limit is 30 minutes (excluding training and eval). Must run on the public Halo image.",
+        "source": "Post-training page"
+      },
+      {
+        "text": "Nothing may change on GitHub or Hugging Face after Dec 14, 07:59 UTC.",
+        "source": "FAQ"
+      }
+    ],
+    "resources": [
+      {
+        "name": "Modal",
+        "kind": "compute",
+        "credit": "$200 (about 50 H100-hours)",
+        "gives": "Serverless H100/B200 GPUs, up to 8 per container, and Modal Sandboxes",
+        "fitForUs": "Run every generated program in a Modal Sandbox to get its true stdout (labels and rewards), and run SFT + GRPO jobs. We used about $20; about 45 H100-hours were left.",
+        "halo": "sandbox_backend: modal; --halo-rollout-backend modal; whitehalo launch inside a Modal container",
+        "track": "Best use of Modal",
+        "fit": "high",
+        "mapping": "inferred"
+      },
+      {
+        "name": "Hugging Face",
+        "kind": "compute",
+        "credit": "150 credits",
+        "gives": "Jobs for training and eval, GPU Spaces for demos, Hub hosting",
+        "fitForUs": "A Gradio Space where people paste a snippet and see base vs tuned predictions next to the real output. That is the 'demo people can try'.",
+        "halo": "Hub for datasets, adapter and model cards",
+        "track": "None (HF has its own main tracks)",
+        "fit": "high",
+        "mapping": "inferred"
+      },
+      {
+        "name": "Nebius Token Factory",
+        "kind": "data",
+        "credit": "$150 (inferred)",
+        "gives": "Large open models for synthetic data",
+        "fitForUs": "Have a large open model write thousands of short programs per Python concept (closures, mutation, generators, string ops, exceptions, formatting). Labels come from execution, not from the model, so the data is correct by construction.",
+        "halo": "Produces SFT rows and GRPO prompts",
+        "track": "Best use of Token Factory",
+        "fit": "high",
+        "mapping": "inferred"
+      },
+      {
+        "name": "OpenRouter",
+        "kind": "data",
+        "credit": "$15",
+        "gives": "Hundreds of models behind one API",
+        "fitForUs": "Generate program variants from several model families for diversity, and sample wrong-but-plausible predictions to build DPO pairs (execution decides which is right).",
+        "halo": "DPO/SMPO pairs; offline GRPO completions",
+        "track": "Best use of OpenRouter",
+        "fit": "medium",
+        "mapping": "stated"
+      },
+      {
+        "name": "Baseten",
+        "kind": "sandbox",
+        "credit": "$200 (inferred)",
+        "gives": "Sandboxes for rollouts plus model APIs for data generation",
+        "fitForUs": "Second sandbox backend for execution labels, or a model API for generating programs. Only worth it if used for real, not as a token mention.",
+        "halo": "sandbox_backend: baseten; --halo-rollout-backend baseten",
+        "track": "Best use of Baseten",
+        "fit": "medium",
+        "mapping": "inferred"
+      },
+      {
+        "name": "Daytona",
+        "kind": "sandbox",
+        "credit": "$200 (inferred)",
+        "gives": "Sandboxes for rollouts",
+        "fitForUs": "Same role as Baseten sandboxes. Pick one sandbox provider and use it deeply rather than three shallowly.",
+        "halo": "sandbox_backend: daytona",
+        "track": "Best use of Daytona",
+        "fit": "low",
+        "mapping": "inferred"
+      },
+      {
+        "name": "Firecrawl",
+        "kind": "data",
+        "credit": "10,000 credits",
+        "gives": "Scraping, web search, Firecrawl Alexandria (Stack Exchange, arXiv, HF Hub and more)",
+        "fitForUs": "Pull real Python snippets from Stack Exchange 'what does this print?' questions as a held-out real-world eval. That answers 'does it help on code people actually write?'",
+        "halo": "Real-world eval split; contamination check against training data",
+        "track": "Best use of Firecrawl",
+        "fit": "medium",
+        "mapping": "stated"
+      },
+      {
+        "name": "White Circle",
+        "kind": "reward",
+        "credit": "$500",
+        "gives": "Policy verdicts as an RL reward; reward-hacking detection with view: full",
+        "fitForUs": "Only fits an agentic version (variant C): flag trajectories where the agent runs the target program instead of predicting, or copies tool output as its answer.",
+        "halo": "rewards: - source: whitecircle (online, environmental, or offline scoring)",
+        "track": "Best use of White Circle",
+        "fit": "low",
+        "mapping": "inferred"
+      },
+      {
+        "name": "Lovable",
+        "kind": "showcase",
+        "credit": "100 credits",
+        "gives": "Hosted write-up or app",
+        "fitForUs": "Host a short, visual write-up with an interactive before/after gallery of tricky programs. Complements the HF Space demo.",
+        "halo": "Write-up host (allowed alternative to an HF Space)",
+        "track": "Best use of Lovable",
+        "fit": "medium",
+        "mapping": "stated"
+      },
+      {
+        "name": "Mistral",
+        "kind": "agent",
+        "credit": "$100 + 2 months Mistral Pro",
+        "gives": "Mistral API and Mistral Vibe coding agent",
+        "fitForUs": "Use Vibe as the coding agent on a Mistral track, with session saving on, so trajectories exist. Mistral API can also generate programs.",
+        "halo": "Agent trajectories for the submission",
+        "track": "Supports ft-mistral",
+        "fit": "medium",
+        "mapping": "stated"
+      },
+      {
+        "name": "OpenAI",
+        "kind": "agent",
+        "credit": "$100",
+        "gives": "OpenAI API and Codex",
+        "fitForUs": "Alternative coding agent; save its sessions as trajectories.",
+        "halo": "Agent trajectories",
+        "track": "None directly",
+        "fit": "low",
+        "mapping": "stated"
+      },
+      {
+        "name": "Tavily / Linkup",
+        "kind": "data",
+        "credit": "Search credits (inferred)",
+        "gives": "Web search and fetching",
+        "fitForUs": "Weak fit: our labels come from execution, not the web.",
+        "halo": "None needed",
+        "track": "Best use of Token Factory and Tavily / Linkup",
+        "fit": "low",
+        "mapping": "inferred"
+      }
+    ],
+    "variants": [
+      {
+        "id": "A",
+        "name": "Same project, stronger method",
+        "summary": "Keep the scope. Add a program generator, execution labels in Modal Sandboxes, an SFT warm-start on thousands of rows, then offline GRPO with a shaped execution reward. Gate the headline on a sealed generated set.",
+        "tracks": [
+          "ft-mistral",
+          "Modal"
+        ],
+        "cost": "About $60-120 of Modal credits",
+        "risk": "Offline GRPO on Ministral 3 is untested in Halo; fall back to DPO pairs",
+        "pick": "Pick if time is short. Fixes the 35-point and 20-point data gaps directly."
+      },
+      {
+        "id": "B",
+        "name": "Full partner stack",
+        "summary": "Variant A plus diverse program generation (Token Factory, OpenRouter), a real-world eval from Stack Exchange (Firecrawl Alexandria), DPO pairs from wrong model predictions, an HF Space demo and a Lovable write-up.",
+        "tracks": [
+          "ft-mistral",
+          "Modal",
+          "Token Factory",
+          "OpenRouter",
+          "Firecrawl",
+          "Lovable"
+        ],
+        "cost": "Variant A plus about $50 of API credits",
+        "risk": "Spreading thin; each partner must do real work and be measured in 'Platforms used'",
+        "pick": "Best expected value. One project, six tracks, and each partner fixes a named weakness."
+      },
+      {
+        "id": "C",
+        "name": "Agentic stretch",
+        "summary": "Turn the predictor into a multi-turn agent with a restricted scratchpad tool. Train with environmental GRPO; White Circle policies flag the obvious hack (running the target program or copying tool output). Show the hack appearing without the policy and disappearing with it.",
+        "tracks": [
+          "ft-mistral",
+          "Modal",
+          "White Circle",
+          "Best overall (needs trajectories)"
+        ],
+        "cost": "High: online sync is full-weight on 8B, plus vLLM servers",
+        "risk": "Most engineering; Ministral 3 environmental GRPO needs careful vLLM flags",
+        "pick": "Only after A works. Adds a story judges remember, but not before the core gain holds."
+      }
+    ],
+    "pipeline": [
+      {
+        "step": 1,
+        "title": "Name the user and the job",
+        "what": "One paragraph: 'a local assistant that tells you what a Python snippet prints without running it', for code review of untrusted snippets, debugging gotchas, and teaching. Halo explicitly recommends building for local use, and an 8B model runs locally.",
+        "platforms": [],
+        "halo": "None",
+        "judge": "Usefulness question",
+        "rubric": "Usefulness 20",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "2 h",
+        "confidence": "high",
+        "evidence": "Post-training page: 'Build for local use'; rubric asks 'something people care about'"
+      },
+      {
+        "step": 2,
+        "title": "Write a program generator, not a list",
+        "what": "Templates per concept (closure late binding, default mutable args, integer vs float division, string comparison, recursion base cases, generator exhaustion, exception flow, f-string formatting), each with random names, values and depth. Freeze a seed per split.",
+        "platforms": [
+          "Nebius Token Factory",
+          "OpenRouter"
+        ],
+        "halo": "Dataset code shipped in the repo",
+        "judge": "Step 2: fresh items 'from your eval's generator if it has one'",
+        "rubric": "Result 35, Data 20",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "½-1 day",
+        "confidence": "high",
+        "evidence": "Post-training page judge step 2; our 0/6 sealed result"
+      },
+      {
+        "step": 3,
+        "title": "Label by executing in sandboxes",
+        "what": "Run every program in a Modal Sandbox (gVisor, network blocked) with a timeout; keep stdout, drop programs that are non-deterministic or time out. Labels are correct by construction, so the 100-row data review is easy to pass.",
+        "platforms": [
+          "Modal",
+          "Baseten",
+          "Daytona"
+        ],
+        "halo": "SandboxExecutor with sandbox_backend: modal",
+        "judge": "Step 5: data review of 100 rows",
+        "rubric": "Data 20; Modal best-use",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "½ day",
+        "confidence": "high",
+        "evidence": "Halo sandbox.md backends table; Best-use page 'sandboxes for your Halo runs'"
+      },
+      {
+        "step": 4,
+        "title": "Fix splits before training",
+        "what": "Train, select and sealed test come from different seeds and different template parameters. Add a real-world split from Stack Exchange snippets. Run Halo-style exact and near-duplicate checks between all splits.",
+        "platforms": [
+          "Firecrawl"
+        ],
+        "halo": "Eval code and one scoring command",
+        "judge": "Step 3: contamination check",
+        "rubric": "Data 20, Result 35",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "3 h",
+        "confidence": "high",
+        "evidence": "Post-training page judge step 3; our regression rows came from an earlier dataset"
+      },
+      {
+        "step": 5,
+        "title": "SFT warm-start at scale",
+        "what": "LoRA SFT on 2,000-10,000 generated rows (the Ministral 3 LoRA regex keeps the vision tower frozen). Goal: move the base from 0% to a level where some sampled answers are right on hard items.",
+        "platforms": [
+          "Modal"
+        ],
+        "halo": "examples/sft/ministral3 recipes, adapted",
+        "judge": "Step 1: rerun with 3 seeds",
+        "rubric": "Result 35",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "4-8 H100-hours",
+        "confidence": "medium",
+        "evidence": "Halo ministral3.md configs; our 15- and 30-row runs did not generalise"
+      },
+      {
+        "step": 6,
+        "title": "Build preference or GRPO data from real mistakes",
+        "what": "Sample 8 answers per prompt from the SFT model (and from other models via OpenRouter). Score each by execution: 1.0 exact match, plus partial credit for matching lines. Keep groups that are not tied. The same rows also give DPO pairs (right vs wrong).",
+        "platforms": [
+          "Modal",
+          "OpenRouter"
+        ],
+        "halo": "Offline GRPO row format (prompt, completions, rewards); rejection_sample.py",
+        "judge": "Data drives the result",
+        "rubric": "Data 20",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "½ day",
+        "confidence": "medium",
+        "evidence": "Halo grpo/offline.md: tied groups get advantage 0"
+      },
+      {
+        "step": 7,
+        "title": "Offline GRPO (or DPO fallback)",
+        "what": "Smoke-test the offline GRPO recipe on 50 rows first, because Halo says it is untested on this release with the chunked scorer. If it fails, run DPO or SMPO on the pairs from step 6; both recipes ran on Ministral 3 8B.",
+        "platforms": [
+          "Modal"
+        ],
+        "halo": "offline-grpo-ministral3-8b-gsm8k.yaml; dpo/smpo-ministral3-8b recipes",
+        "judge": "Step 7: retrain reproduces",
+        "rubric": "Result 35",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "6-12 H100-hours",
+        "confidence": "medium",
+        "evidence": "Halo ministral3.md status section"
+      },
+      {
+        "step": 8,
+        "title": "Agentic environment with a policy reward",
+        "what": "Multi-turn environment: the agent may use a restricted calculator or scratchpad, never the interpreter on the target program. Reward = exact match + White Circle policy term (view: full) flagging 'ran the target program' and 'copied tool output'. Log per-policy flag rates to show the hack and its fix.",
+        "platforms": [
+          "White Circle",
+          "Modal"
+        ],
+        "halo": "grpo/environmental, rewards source whitecircle, rollout backend modal",
+        "judge": "White Circle track write-up",
+        "rubric": "White Circle best-use; Best overall",
+        "variants": [
+          "C"
+        ],
+        "effort": "2-3 days",
+        "confidence": "low",
+        "evidence": "White Circle page 'Detecting reward hacking'; full-weight sync note in ministral3.md"
+      },
+      {
+        "step": 9,
+        "title": "Run the judges' checks yourself",
+        "what": "Before and after on: the sealed generated set (with confidence intervals), the Stack Exchange set, the 22 retention probes, and a small general set (instruction following, knowledge, math, tool use). No fresh-set gain means no headline.",
+        "platforms": [
+          "Modal",
+          "OpenRouter"
+        ],
+        "halo": "One scoring command for base and tuned",
+        "judge": "Steps 1, 2, 4",
+        "rubric": "Result 35; avoids general-check penalty",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "½ day",
+        "confidence": "high",
+        "evidence": "Post-training page judge steps"
+      },
+      {
+        "step": 10,
+        "title": "Demo and write-up",
+        "what": "HF Space with base vs tuned side by side and the real output; a Lovable page for the story. About 1,200 words: user, method, fresh-set numbers, a real use you tried, limits, reproduce, Platforms used (what ran where, how many hours, how many calls).",
+        "platforms": [
+          "Hugging Face",
+          "Lovable"
+        ],
+        "halo": "Model and dataset cards",
+        "judge": "Showcase; partner judges read 'Platforms used'",
+        "rubric": "Write-up 25, Usefulness 20, Lovable best-use",
+        "variants": [
+          "B",
+          "C"
+        ],
+        "effort": "1 day",
+        "confidence": "high",
+        "evidence": "Post-training page 'A demo people can try makes it much stronger'; Best-use page 'How to enter'"
+      },
+      {
+        "step": 11,
+        "title": "Agent trajectories from day one",
+        "what": "Run Mistral Vibe (or Codex) with session saving on; export with secret scanning; list them in submission.yaml.",
+        "platforms": [
+          "Mistral",
+          "OpenAI"
+        ],
+        "halo": "trajectories field in submission.yaml",
+        "judge": "Agent-judged tracks require trajectories",
+        "rubric": "Eligibility for Best overall",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "30 min",
+        "confidence": "high",
+        "evidence": "FAQ on agents; our trajectories were null"
+      },
+      {
+        "step": 12,
+        "title": "Freeze 24 hours early",
+        "what": "Make the model and datasets public, push, then stop. Rerun the official command from a clean clone on the 1.3.0 image within the 30-minute setup limit. Put anything later on an unwatched repo.",
+        "platforms": [],
+        "halo": "Public Halo image",
+        "judge": "Validity",
+        "rubric": "Eligibility",
+        "variants": [
+          "A",
+          "B",
+          "C"
+        ],
+        "effort": "2 h",
+        "confidence": "high",
+        "evidence": "FAQ: commits after the deadline do not count; our recorded commit was 3 h late"
+      }
+    ],
+    "budget": [
+      {
+        "item": "Execution labels for about 20k programs",
+        "platform": "Modal Sandboxes",
+        "estimate": "A few dollars",
+        "basis": "CPU sandboxes, seconds per program (estimate)"
+      },
+      {
+        "item": "SFT warm-start",
+        "platform": "Modal H100",
+        "estimate": "4-8 H100-h, about $16-32",
+        "basis": "$3.95/h from the Compute page"
+      },
+      {
+        "item": "Sampling 8 answers per prompt",
+        "platform": "Modal H100 + vLLM",
+        "estimate": "2-4 H100-h, about $8-16",
+        "basis": "Estimate"
+      },
+      {
+        "item": "Offline GRPO or DPO, 3 seeds",
+        "platform": "Modal H100",
+        "estimate": "6-12 H100-h, about $24-48",
+        "basis": "Estimate"
+      },
+      {
+        "item": "Program generation",
+        "platform": "Token Factory / OpenRouter",
+        "estimate": "Well inside $150 + $15",
+        "basis": "Short programs, cheap open models"
+      },
+      {
+        "item": "Demo",
+        "platform": "HF Space",
+        "estimate": "Inside 150 credits",
+        "basis": "Small GPU Space"
+      },
+      {
+        "item": "Total for variant B",
+        "platform": "All",
+        "estimate": "About $100-150 of about $1,000+ available",
+        "basis": "We actually spent about $20"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "GRPO groups all tie at 0",
+        "mitigation": "SFT warm-start, curriculum with base-solvable items, partial-credit reward"
+      },
+      {
+        "risk": "Offline GRPO fails on the Ministral 3 release",
+        "mitigation": "1-hour smoke test on day 1; DPO/SMPO fallback with the same data"
+      },
+      {
+        "risk": "Generator too narrow, so fresh items still fail",
+        "mitigation": "Several template families plus model-written programs plus Stack Exchange real snippets; measure per concept"
+      },
+      {
+        "risk": "Best-use claims look token",
+        "mitigation": "Every partner gets a measured job in Platforms used (hours, calls, rows)"
+      },
+      {
+        "risk": "General skills drop",
+        "mitigation": "LoRA, small learning rate, mixed general rows, run a general check before and after"
+      },
+      {
+        "risk": "Late push",
+        "mitigation": "Freeze at -24 h; no pushes to watched repos after"
+      }
+    ]
+  },
+  "extraTabs": [
+    {
+      "id": "halo-next",
+      "label": "Keep going on Halo",
+      "blocks": [
+        {
+          "type": "hero",
+          "kicker": "Halo, after the event",
+          "title": "Finish the stdout predictor, then reuse the recipe for new tasks",
+          "lede": "The model learned the examples it saw, not the skill. This tab is the road from that honest starting point to a model that predicts output for programs it has never seen, plus a canvas for picking the next Halo task.",
+          "stats": [
+            {
+              "value": "0 / 6",
+              "label": "Sealed fresh set today",
+              "tone": "bad"
+            },
+            {
+              "value": "15",
+              "label": "Training rows in v0.4.1",
+              "tone": "warn"
+            },
+            {
+              "value": "22 / 22",
+              "label": "Base-correct answers kept",
+              "tone": "good"
+            },
+            {
+              "value": "5",
+              "label": "Stages to a car",
+              "tone": "neutral"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "warn",
+          "title": "Check credits first",
+          "text": "Partner credits were given 'for work on the competition tracks'. Before planning compute, check what is still active on Modal, Hugging Face and the API partners. The plan below works on about $100-150 of GPU time."
+        },
+        {
+          "type": "bars",
+          "id": "cliff",
+          "title": "The generalisation cliff",
+          "caption": "The closer a test set is to the training examples, the higher v0.4.1 scores. That pattern means memorising, not learning. Every stage below exists to move the right-hand bar.",
+          "unit": "%",
+          "items": [
+            {
+              "label": "Dev set (6)",
+              "value": 100,
+              "note": "6/6, used to pick the model",
+              "tone": "good"
+            },
+            {
+              "label": "Regression (8)",
+              "value": 62.5,
+              "note": "5/8, headline number",
+              "tone": "good"
+            },
+            {
+              "label": "Original diagnostics (12)",
+              "value": 33.3,
+              "note": "4/12",
+              "tone": "warn"
+            },
+            {
+              "label": "Independent confirmation (12)",
+              "value": 25,
+              "note": "3/12, same as v0.3",
+              "tone": "warn"
+            },
+            {
+              "label": "Sealed fresh (6)",
+              "value": 0,
+              "note": "0/6, one pass",
+              "tone": "bad"
+            }
+          ]
+        },
+        {
+          "type": "roadmap",
+          "id": "stdout-roadmap",
+          "title": "Roadmap for the stdout predictor",
+          "caption": "Each stage is useful on its own. Do not start the next until the exit test passes.",
+          "stages": [
+            {
+              "name": "Skateboard",
+              "goal": "A number you can trust",
+              "deliverable": "Program generator, sealed split, and v0.4.1 vs base on 200 fresh items with a 95% confidence interval",
+              "exit": "You can make 200 new test items on demand, and the score comes with error bars",
+              "effort": "1-2 days",
+              "items": [
+                "Concept templates: closures, mutable defaults, division, string compare, recursion, generators, exceptions, formatting",
+                "Execute in a sandbox to label; drop flaky or slow programs",
+                "Score base and v0.4.1 with 3 seeds"
+              ]
+            },
+            {
+              "name": "Scooter",
+              "goal": "Learn the skill, not the examples",
+              "deliverable": "LoRA SFT on 2,000-10,000 execution-labelled rows",
+              "exit": "Fresh-set gain larger than the confidence interval; 22/22 retention holds",
+              "effort": "2-3 days, 4-8 H100-h",
+              "items": [
+                "Mix concepts evenly; track score per concept",
+                "Keep a general mini-check (instructions, knowledge, math, tools)"
+              ]
+            },
+            {
+              "name": "Bicycle",
+              "goal": "Learn from its own mistakes",
+              "deliverable": "DPO/SMPO pairs or offline GRPO with a shaped reward (lines matched + exact match)",
+              "exit": "Beats the SFT model on the fresh set",
+              "effort": "2-3 days, 6-12 H100-h",
+              "items": [
+                "Smoke-test offline GRPO on Ministral 3 for 1 hour first",
+                "Drop tied groups; add base-solvable items so groups are not all 0"
+              ]
+            },
+            {
+              "name": "Motorbike",
+              "goal": "Proof on real code",
+              "deliverable": "Stack Exchange 'what does this print' eval, HF Space demo with base vs tuned, short write-up",
+              "exit": "Gain holds on real-world snippets; a stranger can try it in the browser",
+              "effort": "2 days",
+              "items": [
+                "Near-duplicate check between real snippets and training data",
+                "Write-up about 1,200 words, your voice"
+              ]
+            },
+            {
+              "name": "Car",
+              "goal": "An agent that knows when not to cheat",
+              "deliverable": "Environmental GRPO with a scratchpad tool and a White Circle policy reward against running the target program",
+              "exit": "Plot shows the hack appearing without the policy and disappearing with it",
+              "effort": "1 week+",
+              "items": [
+                "Full-weight sync on Ministral 3; vLLM with --config-format mistral",
+                "Save trajectories"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "id": "factory-vision",
+          "tone": "neutral",
+          "title": "From one pipeline to a model factory",
+          "text": "Build the same-project experiments as a pipeline on Halo first. Give it five roles: generators, executors, checkers, validators/verifiers and deployers. Each role is a slot with a clear input and output. Today Halo and the sponsors fill the slots. Later, other frameworks can fill the same slots without changing the rest. Design only, not built."
+        },
+        {
+          "type": "compare",
+          "id": "factory-horizons",
+          "title": "Pipeline now, factory next, framework-agnostic later",
+          "caption": "Halo stays the base. Halo capabilities named here are from its docs (async-grpo/evaluation.md, checkpoint hub layout).",
+          "columns": [
+            "Role",
+            "Now: Halo pipeline",
+            "Near: model factory",
+            "Later: framework-agnostic"
+          ],
+          "rows": [
+            [
+              "Generators",
+              "Scripts that write programs, plus sponsor models for variety; splits grown step by step",
+              "Pluggable generators chosen per experiment, fed by matrix gaps in MoSCoW order",
+              "Same generator slot, used by any trainer"
+            ],
+            [
+              "Executors",
+              "Halo training recipes (SFT, DPO, SMPO, GRPO); Halo sandbox_backend (Modal, Baseten, Daytona) runs programs",
+              "Parallel jobs launched from the dashboard",
+              "Halo is one executor adapter among several"
+            ],
+            [
+              "Checkers",
+              "Exact match and partial-credit rewards; White Circle policy rewards via Halo",
+              "Library of reusable checkers per task type",
+              "Checkers callable from any framework's reward hook"
+            ],
+            [
+              "Validators / verifiers",
+              "Sealed final set, three seeds, contamination and general-skill checks; Halo's eval CLI (eval_env.py, --seed, --training_config) reruns base and checkpoint with the same command",
+              "Automatic gate before anything is published",
+              "Same gate, whatever trained the model"
+            ],
+            [
+              "Deployers",
+              "Checkpoint and card on Hugging Face; Space or Lovable demo; one git branch per run",
+              "Write-ups created or updated from each branch's results",
+              "Targets swappable (hubs, demo hosts)"
+            ]
+          ]
+        },
+        {
+          "type": "compare",
+          "id": "combos",
+          "title": "Same project, different sponsor combinations",
+          "caption": "Each combination is one experiment on the stdout task. Add one platform at a time so you can tell what each one changed. Planned, not run.",
+          "columns": [
+            "Combination",
+            "Platforms",
+            "What it tests",
+            "A win looks like"
+          ],
+          "rows": [
+            [
+              "C1 Baseline",
+              "Modal",
+              "Does varied generated data alone fix fresh-program scores?",
+              "Fresh-set gain beyond error bars vs base"
+            ],
+            [
+              "C2 More generators",
+              "C1 + Token Factory + OpenRouter",
+              "Do programs written by several models make the data more varied?",
+              "Higher fresh-set score than C1 at the same row count"
+            ],
+            [
+              "C3 Real-world eval",
+              "C2 + Firecrawl",
+              "Does the gain carry over to real code from the web?",
+              "Real-world set improves, not only the synthetic set"
+            ],
+            [
+              "C4 Demo and story",
+              "C3 + Lovable or an HF Space",
+              "Will strangers try it?",
+              "People use the demo; base vs tuned shown side by side"
+            ],
+            [
+              "C5 Agentic guard",
+              "C4 + White Circle + sandboxes",
+              "Does a policy reward stop the agent running code instead of predicting?",
+              "No shortcut found in a trajectory review"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "id": "dataset-oneliner",
+          "tone": "good",
+          "title": "Dataset growth in one line",
+          "text": "Start at about 300 training rows, a ~150-row dev set and a ~500-row frozen test set (about 1K total, roughly $1 per round). Grow training data only when a learning curve on the fixed test set proves the last increase helped. If you need all ~4.4K, the curve will show it; if it flattens at 1K, spend the saved effort on method changes."
+        },
+        {
+          "type": "splits",
+          "id": "split-ladder",
+          "title": "Grow in stages: test first, training last",
+          "caption": "Build most of the dev and test sets first and freeze the test set, so every stage is scored on the same ruler. Only training data grows, and only when the last step paid off. Each larger training set contains the smaller one.",
+          "labels": {
+            "train": "train",
+            "test": "dev"
+          },
+          "fixed": {
+            "label": "test (frozen)",
+            "size": 510
+          },
+          "steps": [
+            {
+              "label": "Stage 0 · Measurement first",
+              "train": 30,
+              "test": 156,
+              "note": "Existing 30 rows; dev = 2 per slot; test = full design incl. unseen families. Baseline the base model and v0.4.1: margin is now ±4.3."
+            },
+            {
+              "label": "Stage 1 · Pilot scale",
+              "train": 300,
+              "test": 156,
+              "note": "4 per slot. Gate: gain over v0.4.1 bigger than ±4.3 on test, no lost protected passes."
+            },
+            {
+              "label": "Stage 2 · Learning curve",
+              "train": 1000,
+              "test": 390,
+              "note": "13 per slot. Gate: 300 → 1K gains at least 3 points. If flat, fix the data, not the size."
+            },
+            {
+              "label": "Stage 3 · Full",
+              "train": 3500,
+              "test": 390,
+              "note": "Only if the 300 → 1K curve still slopes upward."
+            }
+          ]
+        },
+        {
+          "type": "compare",
+          "id": "dataset-stages",
+          "title": "Staged plan: sizes, gates and cost",
+          "caption": "*Cost per round is an estimate from an earlier cost model, not a measured figure.",
+          "columns": [
+            "Stage",
+            "Train",
+            "Dev",
+            "Test (frozen)",
+            "Gate to move on",
+            "Est. cost / round*"
+          ],
+          "rows": [
+            [
+              "0. Measurement first",
+              "30 (existing)",
+              "156 (2 per slot)",
+              "510 (full design, incl. unseen families)",
+              "Baseline base model and v0.4.1 on test; margin now ±4.3",
+              "~$0.5"
+            ],
+            [
+              "1. Pilot scale",
+              "~300 (4 per slot)",
+              "156",
+              "510",
+              "Gain over v0.4.1 > ±4.3 on test, no lost protected passes",
+              "~$0.7–1.5"
+            ],
+            [
+              "2. Learning curve",
+              "~1,000 (13 per slot)",
+              "390",
+              "510",
+              "300 → 1K gain ≥ 3 points; if flat, fix the data",
+              "~$1–3"
+            ],
+            [
+              "3. Full",
+              "~3,500",
+              "390",
+              "510",
+              "Only if the 300 → 1K curve still slopes up",
+              "~$1–8.5"
+            ]
+          ]
+        },
+        {
+          "type": "lessons",
+          "id": "dataset-why",
+          "title": "Why this shape",
+          "caption": "Why not jump to 4.4K, and why not grow every split gradually. Click a card for the evidence.",
+          "items": [
+            {
+              "headline": "More training data hasn't helped so far",
+              "oneLiner": "2× more rows made things worse; 230× won't fix the cause.",
+              "why": "15 → 30 rows (v0.4.4) dropped regression from 62.5% to 50%. The drill variants (v0.4.8–v0.4.11) all lost protected passes. The sealed final stayed at 0/6.",
+              "doNext": "Find the cause before adding volume; otherwise each wrong guess just costs more."
+            },
+            {
+              "headline": "Measurement is the real bottleneck",
+              "oneLiner": "With 6–14 eval tasks, margins were ±25–40 points.",
+              "why": "No decision in v0.1–v0.4 could be told apart from noise at that eval size.",
+              "doNext": "Build the ~510-row test set first; the margin drops to about ±4.3."
+            },
+            {
+              "headline": "Some problems only show at small scale",
+              "oneLiner": "Formatting, prompt wording and lost passes were the real lessons.",
+              "why": "A 3.5K run hides these behind a slower, costlier loop.",
+              "doNext": "Keep early rounds small and fast."
+            },
+            {
+              "headline": "Bad templates multiply",
+              "oneLiner": "A generator flaw copied into 3,500 rows is hard to find.",
+              "why": "Examples: a scheduling-dependent label, a near-duplicate family. Easy to spot in 300 rows, hard in 3,500.",
+              "doNext": "Audit generator output at 300 rows before scaling."
+            },
+            {
+              "headline": "Don't grow the test set every round",
+              "oneLiner": "A moving test set makes rounds incomparable.",
+              "why": "If size or content changes each round, you can't tell whether the model improved.",
+              "doNext": "Build it mostly once, early, and freeze it; rotate ~20% occasionally for contamination."
+            }
+          ]
+        },
+        {
+          "type": "checklist",
+          "id": "dataset-rules",
+          "title": "Rules that keep it honest",
+          "items": [
+            "Ask before adding data: use the per-family, per-tier dev error breakdown to decide which slots get more rows (some need 60, others plateau at 10)",
+            "Freeze the test set; one controlled ~20% rotation every few stages; score every stage on it",
+            "Train 300 → 1K → 3.5K as nested sets (each contains the smaller one)",
+            "Change one thing per round (not data and optimiser updates together)",
+            "Treat unseen-family accuracy as the main signal; if it stays flat while seen-family rises, change the method (e.g. supervise on execution traces), not the volume"
+          ]
+        },
+        {
+          "type": "moscow",
+          "id": "gap-matrix",
+          "title": "Bench vs capability gaps, by priority",
+          "caption": "The empty cells in the bench vs capabilities / task-types matrix, each tagged Must, Should, Could or Won't. Open Musts first; fill the rest gradually.",
+          "empty": "Matrix not imported yet. It was prepared in Claude Desktop: paste its gaps here as items with label, priority (must/should/could/wont) and note.",
+          "items": []
+        },
+        {
+          "type": "flow",
+          "id": "exp-dashboard",
+          "title": "Experiment dashboard (future design, not built)",
+          "caption": "A sketch of the tool, not a commitment. Switch pipeline stages on or off, pick a combination and a split, and run several experiments side by side.",
+          "steps": [
+            {
+              "name": "Pick",
+              "short": "Combination + split",
+              "detail": "Choose a sponsor combination (C1-C5) and a dataset stage (0-3). Each choice switches stages on or off."
+            },
+            {
+              "name": "Generate",
+              "short": "Programs + labels",
+              "detail": "Generate programs and label them by running them in a sandbox. Platforms depend on the combination."
+            },
+            {
+              "name": "Train",
+              "short": "SFT, then DPO or GRPO",
+              "detail": "SFT warm-start, then preference training or GRPO with partial-credit rewards. Runs in parallel, one job per experiment."
+            },
+            {
+              "name": "Gate",
+              "short": "Beats base on the sealed set?",
+              "gate": true,
+              "detail": "Score against the fixed final validation set with three seeds. Only runs that beat the base move on."
+            },
+            {
+              "name": "Record",
+              "short": "One branch per run",
+              "detail": "Each experiment writes to its own git branch, e.g. exp/c2-s2, holding its config, seed, command and results."
+            },
+            {
+              "name": "Publish",
+              "short": "HF / Lovable write-up",
+              "detail": "Create or update the model card and write-up on Hugging Face and/or the Lovable page from the branch's results."
+            }
+          ]
+        },
+        {
+          "type": "lessons",
+          "id": "halo-gotchas",
+          "title": "Halo-specific things to remember",
+          "caption": "Facts from Halo's docs and our run. Open a card for the reason.",
+          "items": [
+            {
+              "headline": "Tied groups teach GRPO nothing",
+              "oneLiner": "If every sampled answer scores 0, the update is 0.",
+              "why": "Halo's offline GRPO doc: a tied group gets advantage 0. On Ministral 3 GSM8K, 1,304 of 1,400 groups tied.",
+              "doNext": "Warm-start with SFT, mix easy items in, and give partial credit.",
+              "link": {
+                "tab": "playbook",
+                "section": "pb-overview",
+                "label": "Playbook: key insight"
+              }
+            },
+            {
+              "headline": "Ministral 3 needs full-weight sync online",
+              "oneLiner": "Adapter-only sync is refused for online and environmental GRPO.",
+              "why": "Halo ministral3.md and rollout-servers.md. Also launch vLLM with --config-format mistral beyond 16,384 tokens.",
+              "doNext": "Budget GPU memory for full sync, or stay with offline GRPO / DPO.",
+              "link": {
+                "tab": "playbook",
+                "section": "pb-constraints",
+                "label": "Playbook: constraints"
+              }
+            },
+            {
+              "headline": "Offline GRPO is untested on this release",
+              "oneLiner": "The recipe exists; Halo says it has not run with the chunked scorer.",
+              "why": "Halo ministral3.md status section.",
+              "doNext": "One-hour smoke test before you depend on it; DPO and SMPO both ran on 8B.",
+              "link": {
+                "tab": "playbook",
+                "section": "pb-recipe",
+                "label": "Playbook: recipe step 7"
+              }
+            },
+            {
+              "headline": "Sandboxes are built in",
+              "oneLiner": "sandbox_backend: modal, baseten or daytona.",
+              "why": "Halo SandboxExecutor runs untrusted programs; Modal's is gVisor with network blocked.",
+              "doNext": "Label and reward by execution inside Halo instead of a side script.",
+              "link": {
+                "tab": "playbook",
+                "section": "pb-platforms",
+                "label": "Playbook: platforms"
+              }
+            },
+            {
+              "headline": "Pin the image",
+              "oneLiner": "Halo 1.3.0 and whitehalo 1.3.0 only; judges rerun on the public image within 30 minutes of setup.",
+              "why": "Participant guide and Post-training page.",
+              "doNext": "Rerun from a clean clone on the pinned image before calling anything done.",
+              "link": {
+                "tab": "pm",
+                "section": "requirements",
+                "label": "Post-mortem: requirements"
+              }
+            }
+          ]
+        },
+        {
+          "type": "canvas",
+          "id": "new-task",
+          "title": "New Halo task canvas",
+          "caption": "Fill this in before writing any code. If a box stays empty, the task is not ready. Saved in your browser and included in Markdown export.",
+          "fields": [
+            {
+              "label": "Task in one sentence",
+              "hint": "The model gets ___ and must produce ___"
+            },
+            {
+              "label": "Who uses it, and when",
+              "hint": "A named person or role, and the moment they need it"
+            },
+            {
+              "label": "Automatic checker",
+              "hint": "How is an answer scored without a human? (execution, exact match, test suite, policy)"
+            },
+            {
+              "label": "Generator",
+              "hint": "How do you make 1,000 new items on demand?"
+            },
+            {
+              "label": "Base model and why",
+              "hint": "Under 30B; runs where the user is"
+            },
+            {
+              "label": "Halo method",
+              "hint": "SFT, DPO/SMPO, offline GRPO, online GRPO, environmental GRPO"
+            },
+            {
+              "label": "Fresh-set metric and target",
+              "hint": "Metric, current base score, target with confidence interval"
+            },
+            {
+              "label": "General-skill risk",
+              "hint": "What could get worse, and how you will check"
+            },
+            {
+              "label": "Platforms and their jobs",
+              "hint": "One real, measurable job per partner"
+            },
+            {
+              "label": "Demo idea",
+              "hint": "What a stranger tries in 30 seconds"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "label": "Generic path",
+      "blocks": [
+        {
+          "type": "hero",
+          "kicker": "Learned at Halo, usable anywhere",
+          "title": "Seven lessons and one path for the next competition or ML project",
+          "lede": "Halo was a 13-day post-training competition. The same mistakes would sink a hackathon, a Kaggle-style challenge, or an internal model project. Start with the lessons, then follow the path.",
+          "stats": [
+            {
+              "value": "7",
+              "label": "Lessons",
+              "tone": "neutral"
+            },
+            {
+              "value": "9",
+              "label": "Steps",
+              "tone": "neutral"
+            },
+            {
+              "value": "3",
+              "label": "Hard gates",
+              "tone": "warn"
+            },
+            {
+              "value": "−24 h",
+              "label": "Freeze before deadline",
+              "tone": "bad"
+            }
+          ]
+        },
+        {
+          "type": "lessons",
+          "id": "lessons",
+          "title": "What Halo taught us",
+          "caption": "Headline first. Open a card for the evidence and the next action.",
+          "items": [
+            {
+              "headline": "Freeze means freeze",
+              "oneLiner": "A deadline is a UTC timestamp, and late pushes are visible.",
+              "why": "Our recorded commit landed 3 hours after Dec 14, 07:59 UTC. The rules check both GitHub and Hugging Face.",
+              "doNext": "Write the deadline in UTC on day 1. Freeze 24 hours early. Put later work in an unwatched repo.",
+              "link": {
+                "tab": "pm",
+                "section": "overview",
+                "label": "Post-mortem: timeline"
+              }
+            },
+            {
+              "headline": "Fresh items are the real test",
+              "oneLiner": "A gain only counts if it holds on items made after the model was frozen.",
+              "why": "Headline 5/8, sealed fresh set 0/6. Judges generate fresh items themselves.",
+              "doNext": "Keep a sealed set you touch once. No fresh-set gain means no headline.",
+              "link": {
+                "tab": "halo-next",
+                "section": "cliff",
+                "label": "Halo next: the cliff"
+              }
+            },
+            {
+              "headline": "Build the generator before the model",
+              "oneLiner": "A generator gives you unlimited fresh tests and lets judges check you.",
+              "why": "Halo judges make fresh items 'from your eval's generator if it has one'. We had fixed lists.",
+              "doNext": "Day 1: a generator with seeds per split. Day 2: a baseline on it.",
+              "link": {
+                "tab": "playbook",
+                "section": "pb-recipe",
+                "label": "Playbook: recipe step 2"
+              }
+            },
+            {
+              "headline": "More rows is not more coverage",
+              "oneLiner": "Doubling similar examples did not help; variety does.",
+              "why": "15 → 30 rows (v0.4.4) still scored 0/12 on fresh programs.",
+              "doNext": "Measure per concept. Add new kinds of examples, not more of the same kind.",
+              "link": {
+                "tab": "pm",
+                "section": "results",
+                "label": "Post-mortem: results"
+              }
+            },
+            {
+              "headline": "Read the rubric as a budget",
+              "oneLiner": "Spend effort where the points are.",
+              "why": "Result 35, write-up 25, usefulness 20, data 20. We over-invested in audit detail and under-invested in result and usefulness.",
+              "doNext": "Before building, write one sentence per rubric line saying how you will earn it.",
+              "link": {
+                "tab": "pm",
+                "section": "score",
+                "label": "Post-mortem: self-score"
+              }
+            },
+            {
+              "headline": "Name the user in sentence one",
+              "oneLiner": "Usefulness and the write-up both start with a person and a problem.",
+              "why": "Our write-up framed the work as a test, named no user, and ran to about 3,300 words.",
+              "doNext": "One-paragraph usefulness case on day 1. Write-up about 1,200 words, in your voice, with a demo link.",
+              "link": {
+                "tab": "pm",
+                "section": "gaps",
+                "label": "Post-mortem: gaps"
+              }
+            },
+            {
+              "headline": "Leave a trail: platforms and agent sessions",
+              "oneLiner": "Sponsor tracks reward measured use; agent tracks need trajectories.",
+              "why": "We used about $20 of $200 Modal credit for plain jobs and submitted no trajectories.",
+              "doNext": "Give each sponsor a real job and log hours and calls. Turn on session saving on day 1.",
+              "link": {
+                "tab": "pm",
+                "section": "tracks",
+                "label": "Post-mortem: sponsor guidance"
+              }
+            }
+          ]
+        },
+        {
+          "type": "flow",
+          "id": "factory-roles",
+          "title": "The model factory: five roles",
+          "caption": "Any post-training project, in any competition, is these five roles. Halo fills them today; other frameworks can later. Click a role.",
+          "steps": [
+            {
+              "name": "Generators",
+              "short": "Make tasks and data",
+              "detail": "Produce training items and test items on demand. Build dev and test first and freeze test; grow training step by step only when a learning curve shows the last increase paid off. Fill coverage gaps in MoSCoW order. Judges look at: data quality, the random 100-row sample."
+            },
+            {
+              "name": "Executors",
+              "short": "Run programs and training",
+              "detail": "Run code to get true answers and run the training jobs. Keep them reproducible: config, seed and command saved. Judges look at: retraining from your recipe and seed."
+            },
+            {
+              "name": "Checkers",
+              "short": "Score one answer",
+              "detail": "Turn one model answer into a number: exact match, partial credit, test pass rate, policy check. Partial credit gives RL something to learn from. Judges look at: whether the metric matches the task."
+            },
+            {
+              "name": "Verifiers",
+              "short": "Is the whole run real?",
+              "gate": true,
+              "detail": "Score the model as a whole: sealed set, three seeds, fresh items, contamination and general-skill checks, clean-clone rerun. Nothing ships unless it passes. Judges look at: objective result, 35 points."
+            },
+            {
+              "name": "Deployers",
+              "short": "Ship and record",
+              "detail": "One git branch per experiment with config and results; checkpoint and card on a hub; a demo strangers can try; a short write-up. Judges look at: usefulness and the write-up, 45 points together."
+            }
+          ]
+        },
+        {
+          "type": "flow",
+          "id": "path-flow",
+          "title": "The path",
+          "caption": "Click a step for detail. Diamonds are gates: do not pass until the question is a clear yes.",
+          "steps": [
+            {
+              "name": "Read rules as a budget",
+              "short": "UTC deadline, rubric, judge steps",
+              "detail": "List every judge step and point weight. Note eligibility rules, team rules, file limits and what counts as late."
+            },
+            {
+              "name": "Frame user and checker",
+              "short": "Who, what, how scored",
+              "detail": "One paragraph: who uses it, what fails today, how an answer is checked automatically. Drop tasks with no checker."
+            },
+            {
+              "name": "Generator and splits",
+              "short": "Train / select / sealed",
+              "detail": "Seeded generator per split, plus a small real-world set. Duplicate check between splits."
+            },
+            {
+              "name": "Gate 1",
+              "gate": true,
+              "short": "Can I make fresh test items on demand?",
+              "detail": "If not, stop and fix the generator. Everything later depends on it."
+            },
+            {
+              "name": "Honest baseline",
+              "short": "Base model, 3 seeds, error bars",
+              "detail": "Score the untouched base model on the sealed-style set. This is the number to beat."
+            },
+            {
+              "name": "Data at scale, then train",
+              "short": "Thousands of rows; one change at a time",
+              "detail": "Scale and diversify data before tuning hyperparameters. Each run changes one thing and logs 3 seeds."
+            },
+            {
+              "name": "Gate 2",
+              "gate": true,
+              "short": "Fresh-set gain beyond error bars, general skills intact?",
+              "detail": "If not, no headline. Go back to data variety or method."
+            },
+            {
+              "name": "Ship the story",
+              "short": "Demo, write-up, platforms used",
+              "detail": "Try-it demo, about 1,200 words, real use you tried, limits, exact platform usage, trajectories."
+            },
+            {
+              "name": "Gate 3",
+              "gate": true,
+              "short": "Clean-clone rerun passes, 24 h before deadline?",
+              "detail": "Publish everything, rerun the official command from scratch, then stop pushing."
+            }
+          ]
+        },
+        {
+          "type": "rubric",
+          "id": "rubric-ring",
+          "title": "Where the points are",
+          "caption": "Halo's post-training rubric. Most competitions weight the result most, then the story.",
+          "items": [
+            {
+              "label": "Result",
+              "points": 35,
+              "earn": "Gain on your eval and on fresh items, as judges measure it"
+            },
+            {
+              "label": "Write-up",
+              "points": 25,
+              "earn": "Clear results, why these benchmarks, real use tried, no AI slop"
+            },
+            {
+              "label": "Usefulness",
+              "points": 20,
+              "earn": "Measurably better at something people care about"
+            },
+            {
+              "label": "Data and evals",
+              "points": 20,
+              "earn": "Meaningful data that clearly drives the gain"
+            }
+          ]
+        },
+        {
+          "type": "timeline",
+          "id": "plan-13",
+          "title": "A 13-day plan",
+          "caption": "Scale the days to any deadline; keep the proportions.",
+          "days": 13,
+          "rows": [
+            {
+              "label": "Rules, user, checker",
+              "start": 1,
+              "end": 1,
+              "tone": "neutral"
+            },
+            {
+              "label": "Generator, splits, baseline",
+              "start": 1,
+              "end": 3,
+              "tone": "neutral"
+            },
+            {
+              "label": "Data at scale",
+              "start": 2,
+              "end": 5,
+              "tone": "neutral"
+            },
+            {
+              "label": "Train and iterate",
+              "start": 4,
+              "end": 10,
+              "tone": "good"
+            },
+            {
+              "label": "Demo and write-up",
+              "start": 9,
+              "end": 11,
+              "tone": "neutral"
+            },
+            {
+              "label": "Freeze and clean rerun",
+              "start": 12,
+              "end": 12,
+              "tone": "bad"
+            },
+            {
+              "label": "Buffer, no pushes",
+              "start": 13,
+              "end": 13,
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "type": "compare",
+          "id": "then-next",
+          "title": "Then vs next time",
+          "columns": [
+            "",
+            "At Halo",
+            "Next time"
+          ],
+          "rows": [
+            [
+              "Data",
+              "15 hand-picked programs",
+              "Thousands, generated and execution-labelled"
+            ],
+            [
+              "Eval",
+              "Fixed 6-12 item lists",
+              "Generator plus a sealed set and a real-world set"
+            ],
+            [
+              "Method",
+              "LoRA SFT only",
+              "SFT warm-start, then preference or GRPO"
+            ],
+            [
+              "Demo",
+              "Modal job page",
+              "Try-it Space, base vs tuned"
+            ],
+            [
+              "Write-up",
+              "About 3,300 words of audit trail",
+              "About 1,200 words of story; audit in the repo"
+            ],
+            [
+              "Trail",
+              "No trajectories; thin platform use",
+              "Sessions saved; every sponsor has a logged job"
+            ],
+            [
+              "Freeze",
+              "Commit 3 h after cutoff",
+              "Frozen 24 h early"
+            ]
+          ]
+        },
+        {
+          "type": "checklist",
+          "id": "gates",
+          "title": "Three gates, every project",
+          "items": [
+            "Gate 1: I can generate fresh test items on demand",
+            "Gate 2: fresh-set gain beyond error bars, general skills intact",
+            "Gate 3: clean-clone rerun passed, at least 24 h before the deadline"
+          ]
+        }
+      ]
+    }
+  ]
+}</script>
+<header class="mast"><div class="wrap">
+  <div class="kicker" id="kicker">Post-mortem</div>
+  <h1 id="title"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="meta-row"><span id="prepared"></span><button id="themeToggle" type="button">◐ Theme</button><button id="copyMd" type="button">⧉ Copy as Markdown</button></div>
+  <div class="caveat" id="caveat"></div>
+  <div class="legend" id="legend"></div>
+</div></header>
+<div class="tabs" id="tabbar" role="tablist"><div class="inner" id="tabinner"></div></div>
+<nav><div class="inner" id="nav"></div></nav>
+<main class="wrap" id="main"></main>
+<main class="wrap print-only" id="printAlt" aria-hidden="true"></main>
+<script>
+"use strict";
+const E=s=>{const d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML};
+const el=(t,c,h)=>{const n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n};
+const FIT={high:3,medium:2,low:1};
+let DATA=JSON.parse(document.getElementById("content").textContent);
+const KEY=k=>"pm:"+DATA.meta.title+":"+k;
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const PUSH=h=>{try{history.pushState(null,"",h)}catch(e){try{location.hash=h}catch(_){}}};
+const store={get:(k,d)=>{try{const v=localStorage.getItem(KEY(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(KEY(k),JSON.stringify(v))}catch(e){}}};
+// theme
+const tk="pm:theme";
+const applyTheme=t=>document.documentElement.dataset.theme=t;
+applyTheme(store.get(tk,null)||LS.g(tk)||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+document.getElementById("themeToggle").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";LS.s(tk,t);applyTheme(t)};
+const SECTIONS=[["brief","Brief"],["overview","Overview"],["gaps","Likely gaps"],["requirements","Requirements"],["results","Results"],["tracks","Sponsor & track guidance"],["plan","Plan"],["score","Self-score"],["checklist","Checklist"],["tracker","Tracker"],["corrections","Corrections"],["questions","Open questions"],["method","Method & limits"],["sources","Sources"]];
+const PB_SECTIONS=[["pb-overview","Overview"],["pb-context","Context check"],["pb-constraints","Constraints"],["pb-variants","Variants"],["pb-recipe","Recipe pipeline"],["pb-platforms","Platforms & credits"],["pb-budget","Budget & risks"]];
+function setHeader(){const m=DATA.meta;
+  document.title=m.title;document.getElementById("title").textContent=m.title;
+  document.getElementById("subtitle").textContent=m.subtitle;
+  document.getElementById("prepared").textContent="Prepared "+m.prepared;
+  const cav=document.getElementById("caveat");cav.innerHTML="<strong>Caveat</strong>"+E(m.caveat);
+  document.getElementById("legend").innerHTML=Object.entries(m.confidenceScale||{}).map(([k,v])=>`<span title="${E(v)}"><i class="dot ${E(k)}"></i>${E(k)} — ${E(v)}</span>`).join("")}
+function renderPM(main){
+  main.innerHTML="";
+  let n=0;const sec=(id,title)=>{const s=el("section");s.id=id;s.append(el("h2","",`<span class="no">${String(++n).padStart(2,"0")}</span>${E(title)}`));main.append(s);return s};
+  // Brief
+  if(DATA.brief){const b=DATA.brief,bs=sec("brief","Brief");
+    bs.append(el("p","",E(b.summary)));
+    const bl=el("div","card");
+    bl.innerHTML=`<div class="kv"><b>Context</b>${E(b.context)}</div>`+
+      (b.inputs?`<div class="kv"><b>Inputs</b><ul style="margin:4px 0;padding-left:18px">${b.inputs.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"")+
+      (b.objectives?`<div class="kv"><b>Objectives</b><ul style="margin:4px 0;padding-left:18px">${b.objectives.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"")+
+      (b.boundaries?`<div class="kv"><b>Boundaries</b><ul style="margin:4px 0;padding-left:18px">${b.boundaries.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"")+
+      (b.style?`<div class="kv"><b>Style</b>${E(b.style)}</div>`:"")+
+      (b.format?`<div class="kv"><b>Format</b><ul style="margin:4px 0;padding-left:18px">${b.format.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"");
+    bs.append(bl);
+    const cb=el("button","","⧉ Copy brief as prompt");cb.type="button";
+    cb.onclick=async()=>{const L=[b.context,"","Inputs:"].concat((b.inputs||[]).map(x=>"- "+x),["","Objectives:"],(b.objectives||[]).map(x=>"- "+x),["","Boundaries:"],(b.boundaries||[]).map(x=>"- "+x),["","Style: "+(b.style||""),"Format:"],(b.format||[]).map(x=>"- "+x));
+      try{await navigator.clipboard.writeText(L.join("\n"));cb.textContent="✓ Copied"}catch(e){prompt("Copy:",L.join("\n"))}
+      setTimeout(()=>cb.textContent="⧉ Copy brief as prompt",1500)};
+    bs.append(cb)}
+  // Overview
+  const ov=sec("overview","Overview");
+  if(DATA.competition){const c=DATA.competition;
+    ov.append(el("div","card",`<div class="top"><h4>${E(c.name)}</h4></div><div class="crit">${E(c.dates)}</div><div class="ev">${E(c.rule)}</div>`+
+      (c.prizes?`<div class="kv"><b>Prizes</b><ul style="margin:4px 0;padding-left:18px">${c.prizes.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"")+
+      (c.tracks?`<div class="kv"><b>Tracks</b><ul style="margin:4px 0;padding-left:18px">${c.tracks.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"")))}
+  const g=el("div","grid");(DATA.facts||[]).forEach(f=>g.append(el("div","fact reveal",`<div class="l">${E(f.label)}</div><div class="v">${E(f.value)}</div><div class="s">${E(f.source)}</div>`)));ov.append(g);
+  if(DATA.timeline){ov.append(el("h3","","Timeline"));const t=el("ul","tl");
+    DATA.timeline.forEach(x=>{const hot=/cutoff/i.test(x.event);t.append(el("li",hot?"hot":"",`<span class="w">${E(x.when)}</span>${E(x.event)}`))});ov.append(t)}
+  if(DATA.activity){const a=DATA.activity;ov.append(el("h3","",E(a.title||"Activity")));
+    const mx=Math.max(...a.series.map(s=>s.value),1),W=640,rowH=22,H=a.series.length*rowH+4;
+    let svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${E(a.title)}: bar chart of ${E(a.unit||"value")} per label" preserveAspectRatio="xMinYMin meet">`;
+    a.series.forEach((s,i)=>{const y=i*rowH+2,bw=Math.max(1,(W-110)*s.value/mx),hl=s.label===a.highlight;
+      svg+=`<text x="0" y="${y+13}" font-size="10">${E(s.label)}</text><rect x="34" y="${y+3}" width="${bw}" height="${rowH-8}" rx="2"${hl?' class="hl"':""}></rect><text x="${40+bw}" y="${y+13}" font-size="10">${s.value}</text>`});
+    svg+="</svg>";ov.append(el("div","",svg));
+    const ht=el("table","sr-only");ht.innerHTML="<caption>"+E(a.title)+"</caption><thead><tr><th>Label</th><th>"+E(a.unit||"Value")+"</th></tr></thead>";
+    const hb=el("tbody");a.series.forEach(s=>hb.append(el("tr","",`<td>${E(s.label)}</td><td>${s.value}</td>`)));ht.append(hb);ov.append(ht);
+    if(a.note)ov.append(el("p","note",E(a.note)))}
+  ov.append(el("h3","","Strengths"));const st=el("ul","strengths");(DATA.strengths||[]).forEach(s=>st.append(el("li","",E(s))));ov.append(st);
+  ov.append(el("h3","","Judging rubric"));const tb=el("table");tb.innerHTML="<thead><tr><th>Criterion</th><th>Question</th><th style='text-align:right'>Pts</th></tr></thead>";
+  const tbd=el("tbody");let tot=0;(DATA.rubric||[]).forEach(r=>{tot+=r.points;tbd.append(el("tr","",`<td>${E(r.criterion)}</td><td>${E(r.question)}</td><td style="text-align:right;font-family:var(--mono)">${r.points}</td>`))});tb.append(tbd);ov.append(tb);
+  const pal=["#7d1f1f","#9a6a12","#5c6672","#3d6b4f","#6b4f8a","#8a5a2b"];const bar=el("div","bar");
+  (DATA.rubric||[]).forEach((r,i)=>{const d=el("div");d.style.cssText=`width:${r.points}%;background:${pal[i%pal.length]}`;d.textContent=r.points;bar.append(d)});ov.append(bar);
+  ov.append(el("div","meta-row",`Total: ${tot} points`));
+  ov.append(el("h3","","How judges likely scored"));const ol=el("ol","steps");(DATA.judgeSteps||[]).forEach(s=>ol.append(el("li","",E(s))));ov.append(ol);
+  // Gaps
+  const gs=sec("gaps","Likely gaps");
+  const gc=el("div","chips");gc.innerHTML='<span class="lab">Confidence</span>'+["all","high","medium","low"].map(v=>`<button type="button" class="chip" data-f="conf" data-v="${v}" aria-pressed="${v==="all"}">${v}</button>`).join("")+'<span class="lab" style="margin-left:10px">Type</span>'+["all","procedural","substance"].map(v=>`<button type="button" class="chip" data-f="type" data-v="${v}" aria-pressed="${v==="all"}">${v}</button>`).join("");
+  gs.append(gc);const gl=el("div");gs.append(gl);
+  const gf={conf:"all",type:"all"};
+  const drawGaps=()=>{gl.innerHTML="";(DATA.gaps||[]).filter(x=>(gf.conf==="all"||x.confidence===gf.conf)&&(gf.type==="all"||x.type===gf.type)).forEach(x=>{
+    gl.append(el("div","card reveal",`<div class="top"><h4>${E(x.title)}</h4><span><span class="rank">#${x.rank}</span> <span class="badge ${E(x.confidence)}">${E(x.confidence)}</span> <span class="badge kind">${E(x.type)}</span></span></div><div class="crit">${E(x.criterion)}</div><div class="ev">${E(x.evidence)}</div><div class="note">${E(x.confidenceNote)}</div><div class="lesson">${E(x.lesson)}</div>`))});
+    if(!gl.children.length)gl.append(el("p","","No gaps match the filters."))};
+  gc.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{gf[b.dataset.f]=b.dataset.v;gc.querySelectorAll(`.chip[data-f="${b.dataset.f}"]`).forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));drawGaps()});
+  drawGaps();
+  if(DATA.applicationStage){const a=DATA.applicationStage,d=el("details","app-stage");
+    d.innerHTML=`<summary>Application-stage reasons (reference)</summary><p class="note">${E(a.note)}</p>`+
+      (a.items||[]).map(x=>`<div class="kv"><b>${E(x.criterion)} <span class="badge ${E(x.confidence)}">${E(x.confidence)}</span></b>${E(x.evidence)}</div>`).join("");
+    gs.append(d)}
+  // Requirements
+  if(DATA.requirements){const rs=sec("requirements","Requirements");
+    const rc=el("div","chips");rc.innerHTML='<span class="lab">Status</span>'+["all","met","risk","missed"].map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${v==="all"}">${v}</button>`).join("");
+    rs.append(rc);const rt=el("table");rt.innerHTML="<thead><tr><th>Rule</th><th>Source</th><th>Status</th><th>Note</th></tr></thead>";
+    const rb=el("tbody");rt.append(rb);rs.append(rt);let rf="all";
+    const drawReq=()=>{rb.innerHTML="";DATA.requirements.filter(x=>rf==="all"||x.status===rf).forEach(x=>rb.append(el("tr","",`<td>${E(x.rule)}</td><td style="font-family:var(--mono);font-size:.75rem">${E(x.source)}</td><td><span class="badge ${E(x.status)}">${E(x.status)}</span></td><td>${E(x.note)}</td>`)))};
+    rc.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{rf=b.dataset.v;rc.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));drawReq()});drawReq()}
+  // Results
+  if(DATA.results){const r=DATA.results,rs=sec("results","Results");
+    if(r.note)rs.append(el("p","note",E(r.note)));
+    const cell=v=>E(v===""||v==null?"—":v);
+    if(r.headline){const t=el("table");t.innerHTML="<thead><tr><th>Split</th><th>Base</th><th>Tuned</th><th>Change</th></tr></thead>";
+      const bd=el("tbody");r.headline.forEach(x=>bd.append(el("tr","",`<td>${cell(x.split)}</td><td>${cell(x.base)}</td><td>${cell(x.tuned)}</td><td>${cell(x.change)}</td>`)));t.append(bd);rs.append(t)}
+    if(r.versions){rs.append(el("h3","","Versions"));const t=el("table");t.innerHTML="<thead><tr><th>Version</th><th>Rows</th><th>Dev</th><th>Regression</th><th>Fresh</th></tr></thead>";
+      const bd=el("tbody");r.versions.forEach(x=>bd.append(el("tr","",`<td>${cell(x.version)}</td><td>${cell(x.rows)}</td><td>${cell(x.dev)}</td><td>${cell(x.regression)}</td><td>${cell(x.fresh)}</td>`)));t.append(bd);rs.append(t)}
+    if(r.takeaway)rs.append(el("div","callout","<strong>Takeaway — </strong>"+E(r.takeaway)))}
+  // Track guidance
+  const ts=sec("tracks","Sponsor & track guidance");
+  ts.append(el("p","",E(DATA.trackGuidance&&DATA.trackGuidance.intro)));
+  const tc=el("div","chips");tc.innerHTML='<span class="lab">Entered</span>'+[["all","all"],["yes","entered"],["no","not entered"]].map(([v,l])=>`<button type="button" class="chip" data-f="en" data-v="${v}" aria-pressed="${v==="all"}">${l}</button>`).join("")+'<span class="lab" style="margin-left:8px">Fit</span>'+["all","high","medium","low"].map(v=>`<button type="button" class="chip" data-f="fit" data-v="${v}" aria-pressed="${v==="all"}">${v}</button>`).join("")+'<span class="lab" style="margin-left:8px">Kind</span>'+["all","main","best-use","overall"].map(v=>`<button type="button" class="chip" data-f="kind" data-v="${v}" aria-pressed="${v==="all"}">${v}</button>`).join("")+'<button type="button" class="chip" id="sortFit" style="margin-left:8px">⇅ sort by fit</button>';
+  ts.append(tc);const tl=el("div");ts.append(tl);
+  const tf={en:"all",fit:"all",kind:"all"};let sorted=false;
+  const drawTracks=()=>{let items=(DATA.trackGuidance.items||[]).filter(x=>(tf.en==="all"||(tf.en==="yes")===!!x.entered)&&(tf.fit==="all"||x.fit===tf.fit)&&(tf.kind==="all"||x.kind===tf.kind));
+    if(sorted)items=[...items].sort((a,b)=>(FIT[b.fit]||0)-(FIT[a.fit]||0));
+    tl.innerHTML="";items.forEach(x=>tl.append(el("div","card reveal",`<div class="top"><h4>${E(x.track)}</h4><span><span class="badge kind">${E(x.partner)} · ${E(x.kind)}</span> <span class="badge ${x.entered?"entered":"notentered"}">${x.entered?"entered":"not entered"}</span> <span class="badge ${E(x.fit)}">fit: ${E(x.fit)}</span></span></div>
+    <div class="kv"><b>What they reward</b>${E(x.whatTheyReward)}</div><div class="kv"><b>What you did</b>${E(x.whatYouDid)}</div>
+    <div class="kv"><b>To align</b><ul style="margin:4px 0;padding-left:18px">${(x.aligned||[]).map(a=>`<li>${E(a)}</li>`).join("")}</ul></div>
+    <div class="kv"><b>Traction</b>${E(x.traction)}</div>`)));
+    if(!tl.children.length)tl.append(el("p","","No tracks match the filters."))};
+  tc.querySelectorAll(".chip[data-f]").forEach(b=>b.onclick=()=>{tf[b.dataset.f]=b.dataset.v;tc.querySelectorAll(`.chip[data-f="${b.dataset.f}"]`).forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));drawTracks()});
+  tc.querySelector("#sortFit").onclick=()=>{sorted=!sorted;drawTracks()};drawTracks();
+  // Plan
+  const ps=sec("plan","Plan");const pt=el("table");pt.innerHTML="<thead><tr><th>Phase</th><th>Action</th><th>Criterion addressed</th><th>Time needed</th></tr></thead>";
+  const pb=el("tbody");(DATA.plan||[]).forEach(p=>pb.append(el("tr","",`<td style="font-family:var(--mono);font-size:.75rem;white-space:nowrap">${E(p.phase)}</td><td>${E(p.action)}</td><td>${E(p.criterion)}</td><td style="font-family:var(--mono);font-size:.78rem;white-space:nowrap">${E(p.time)}</td>`)));pt.append(pb);ps.append(pt);
+  // Self-score
+  const ss=sec("score","Self-score");
+  if(DATA.quickScore){const q=DATA.quickScore,qs=store.get("quickScore",{});
+    if(q.note)ss.append(el("p","note",E(q.note)));
+    const qt=el("div","meta-row");const qtot=el("span");qt.append(qtot);const qw=el("div","warn");qw.style.display="none";
+    const qup=()=>{const s=(q.items||[]).reduce((a,_,i)=>a+(qs[i]||0),0);qtot.textContent=`Quick score: ${s} / ${(q.items||[]).length*2}`;
+      qw.style.display=((qs[0]!==undefined&&qs[0]<2)||(qs[1]!==undefined&&qs[1]<2))?"block":"none"};
+    qw.textContent="Lines 1-2 below 2 risk the entry not being judged at all.";
+    (q.items||[]).forEach((it,i)=>{const row=el("div","qs-row");row.append(el("span","",E(it)));
+      const seg=el("div","seg");[0,1,2].forEach(v=>{const b=el("button","",String(v));b.type="button";b.setAttribute("aria-pressed",qs[i]===v?"true":"false");
+        b.onclick=()=>{qs[i]=v;seg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));store.set("quickScore",qs);qup()};seg.append(b)});
+      row.append(seg);ss.append(row)});ss.append(qt,qw);qup()}
+  ss.append(el("p","","Estimate your percentage on each criterion; weighted points and total update live. Saved locally."));
+  const scores=store.get("scores",{});
+  const sl=el("div");const totEl=el("div","total");
+  const upd=()=>{let s=0;(DATA.rubric||[]).forEach((r,i)=>{s+=(scores[i]||0)/100*r.points});totEl.textContent=`Estimated total: ${s.toFixed(1)} / ${(DATA.rubric||[]).reduce((a,r)=>a+r.points,0)}`};
+  (DATA.rubric||[]).forEach((r,i)=>{const row=el("div","slider-row");const pct=scores[i]||0;
+    row.innerHTML=`<div><div class="nm">${E(r.criterion)}</div><div class="pts">${r.points} pts</div></div>`;
+    const inp=el("input");inp.type="range";inp.min=0;inp.max=100;inp.value=pct;inp.setAttribute("aria-label",r.criterion);
+    const out=el("div","pts",`${pct}% → ${(pct/100*r.points).toFixed(1)} pts`);
+    inp.oninput=()=>{scores[i]=+inp.value;out.textContent=`${inp.value}% → ${(inp.value/100*r.points).toFixed(1)} pts`;store.set("scores",scores);upd()};
+    row.append(inp,out);sl.append(row)});ss.append(sl,totEl);upd();
+  // Checklist
+  const cs=sec("checklist","Checklist");const done=store.get("checklist",{});
+  const prog=el("div","progress");const pfill=el("div");prog.append(pfill);
+  const cbar=el("div","meta-row");const ptxt=el("span");const rst=el("button","","Reset");rst.type="button";
+  const groups={};(DATA.checklist||[]).forEach((c,i)=>{(groups[c.group]=groups[c.group]||[]).push({...c,i})});
+  const updP=()=>{const keys=Object.values(groups).flat().map(c=>c.i);const d=keys.filter(i=>done[i]).length;pfill.style.width=(keys.length?100*d/keys.length:0)+"%";ptxt.textContent=`${d} / ${keys.length} done`};
+  rst.onclick=()=>{Object.keys(done).forEach(k=>delete done[k]);store.set("checklist",done);cs.querySelectorAll("input").forEach(i=>i.checked=false);updP()};
+  cbar.append(ptxt,rst);cs.append(prog,cbar);
+  Object.entries(groups).forEach(([g,items])=>{const d=el("div","check-group");d.append(el("h3","",E(g)));
+    items.forEach(c=>{const lb=el("label");const cb=el("input");cb.type="checkbox";cb.checked=!!done[c.i];cb.onchange=()=>{done[c.i]=cb.checked;store.set("checklist",done);updP()};lb.append(cb,document.createTextNode(c.item));d.append(lb)});cs.append(d)});updP();
+  // Tracker
+  const tr=sec("tracker","Tracker");
+  const toolbar=el("div","meta-row toolbar");
+  const addB=el("button","","+ Add row"),exB=el("button","","⇩ Export JSON"),imB=el("button","","⇧ Import JSON"),rsB=el("button","","Restore default");
+  const imF=el("input");imF.type="file";imF.accept=".json";imF.style.display="none";
+  toolbar.append(addB,exB,imB,imF,rsB);tr.append(toolbar);
+  const cols=Object.keys(DATA.tracker[0]||{competition:"",track:"",status:"",criteriaAddressed:"",criteriaMissed:"",recurringGap:""});
+  const tt=el("table");tt.innerHTML="<thead><tr>"+cols.map(c=>`<th>${E(c)}</th>`).join("")+"</tr></thead>";
+  const tb2=el("tbody");tt.append(tb2);
+  const userRows=store.get("trackerRows",[]);
+  const trRow=r=>{const row=el("tr");cols.forEach(c=>{const td=el("td","",E(r[c]||""));td.contentEditable="true";td.onblur=()=>{r[c]=td.textContent;store.set("trackerRows",userRows)};row.append(td)});return row};
+  (DATA.tracker||[]).forEach(r=>{const row=el("tr");cols.forEach(c=>row.append(el("td","",E(r[c]))));tb2.append(row)});
+  userRows.forEach(r=>tb2.append(trRow(r)));
+  addB.onclick=()=>{const r={};cols.forEach(c=>r[c]="");userRows.push(r);tb2.append(trRow(r));store.set("trackerRows",userRows)};
+  exB.onclick=()=>{const extra={roadmaps:{},checklists:{},canvas:{}};
+    (DATA.extraTabs||[]).forEach(t=>t.blocks.forEach(b=>{
+      if(b.type==="roadmap")extra.roadmaps[b.id]=store.get("rm:"+b.id,{});
+      if(b.type==="checklist")extra.checklists[b.id]=store.get("xk:"+b.id,{});
+      if(b.type==="canvas")extra.canvas[b.id]=store.get("cv:"+b.id,{})}));
+    const out={...DATA,userState:{scores:store.get("scores",{}),quickScore:store.get("quickScore",{}),checklist:store.get("checklist",{}),pending:store.get("pending",{}),trackerRows:userRows,variant:store.get("variant","All"),stepsDone:store.get("stepsDone",{}),extra,activeTab}};
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}));a.download="postmortem-export.json";a.click();URL.revokeObjectURL(a.href)};
+  imB.onclick=()=>imF.click();
+  imF.onchange=()=>{const f=imF.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.meta)throw 0;LS.s("pm:imported",JSON.stringify(d));location.reload()}catch(e){alert("Invalid content.json")}};rd.readAsText(f)};
+  rsB.onclick=()=>{LS.r("pm:imported");location.reload()};
+  tr.append(tt);
+  // Corrections
+  if(DATA.corrections){const cs2=sec("corrections","Corrections");const t=el("table");
+    t.innerHTML="<thead><tr><th>Was</th><th>Now</th><th>Why</th></tr></thead>";
+    const bd=el("tbody");DATA.corrections.forEach(x=>bd.append(el("tr","",`<td>${E(x.was)}</td><td>${E(x.now)}</td><td>${E(x.why)}</td>`)));t.append(bd);cs2.append(t)}
+  // Open questions
+  const qs=sec("questions","Open questions");const qo=el("ol");(DATA.openQuestions||[]).forEach(q=>qo.append(el("li","",E(q))));qs.append(qo);
+  if(DATA.pending){qs.append(el("h3","","Pending actions"));const pd=store.get("pending",{});
+    const pl=el("div","check-group");DATA.pending.forEach((it,i)=>{const lb=el("label");const cb=el("input");cb.type="checkbox";cb.checked=!!pd[i];
+      cb.onchange=()=>{pd[i]=cb.checked;store.set("pending",pd)};lb.append(cb,document.createTextNode(it));pl.append(lb)});qs.append(pl)}
+  // Method
+  if(DATA.method){const m2=DATA.method,ms=sec("method","Method & limits");
+    if(m2.steps){ms.append(el("h3","","Steps"));const l=el("ol");m2.steps.forEach(x=>l.append(el("li","",E(x))));ms.append(l)}
+    if(m2.notUsed){ms.append(el("h3","","Not used"));const l=el("ul");m2.notUsed.forEach(x=>l.append(el("li","",E(x))));ms.append(l)}
+    if(m2.limits){ms.append(el("h3","","Limits"));const l=el("ul");m2.limits.forEach(x=>l.append(el("li","",E(x))));ms.append(l)}}
+  // Sources
+  const sc=sec("sources","Sources");const su=el("ul");(DATA.sources||[]).forEach(s=>{const li=el("li");li.innerHTML=`<a class="src" href="${E(s.url)}" target="_blank" rel="noopener">${E(s.label)}</a>`;su.append(li)});sc.append(su);
+}
+function renderPB(main){
+  const P=DATA.playbook;main.innerHTML="";
+  let n=0;const sec=(id,title)=>{const s=el("section");s.id=id;s.append(el("h2","",`<span class="no">${String(++n).padStart(2,"0")}</span>${E(title)}`));main.append(s);return s};
+  const chips=a=>(a||[]).map(x=>`<span class="badge kind">${E(x)}</span>`).join(" ");
+  // Overview
+  const ov=sec("pb-overview","Overview");
+  ov.append(el("h3","",E(P.title)));
+  if(P.intro)ov.append(el("p","sub",E(P.intro)));
+  if(P.caveat){const c=el("div","caveat");c.innerHTML="<strong>Caveat</strong>"+E(P.caveat);ov.append(c)}
+  if(P.keyInsight){const k=P.keyInsight;ov.append(el("div","callout",`<strong>${E(k.title)} — </strong>${E(k.text)}`+(k.sources&&k.sources.length?`<div class="note" style="margin-top:8px;font-family:var(--mono);font-size:.68rem">${k.sources.map(E).join("<br>")}</div>`:"")))}
+  // Context check
+  if(P.context){const c=P.context,s=sec("pb-context","Context check");
+    if(c.verdict)s.append(el("div","callout",E(c.verdict)));
+    if(c.covered&&c.covered.length){s.append(el("h3","","Covered"));
+      c.covered.forEach(x=>s.append(el("div","kv",`<b><a class="src" href="${E(x.url)}" target="_blank" rel="noopener">${E(x.source)}</a></b>${E(x.gives)}`)))}
+    if(c.missing&&c.missing.length){s.append(el("h3","","Missing"));
+      c.missing.forEach(x=>{const imp=String(x.impact||"").split(/[\s:—-]/)[0].toLowerCase();
+        s.append(el("div","kv",`<b>${E(x.item)} <span class="badge ${["high","medium","low"].includes(imp)?imp:"unknown"}">${E(x.impact||"")}</span></b>${E(x.why)}`))})}}
+  // Constraints
+  if(P.constraints){const s=sec("pb-constraints","Constraints");const l=el("ul");
+    P.constraints.forEach(x=>l.append(el("li","",`${E(x.text)} <span class="note">(${E(x.source)})</span>`)));s.append(l)}
+  // Variants + track matrix + selector
+  const selVar=store.get("variant","All");
+  const vs=sec("pb-variants","Variants");
+  if(P.variants){const vg=el("div","grid");
+    P.variants.forEach(v=>vg.append(el("div","card",`<div class="top"><h4>${E(v.id)} — ${E(v.name)}</h4></div><div class="ev">${E(v.summary)}</div>
+      <div class="kv"><b>Tracks</b>${chips(v.tracks)}</div><div class="kv"><b>Cost</b>${E(v.cost)}</div><div class="kv"><b>Risk</b>${E(v.risk)}</div><div class="kv"><b>Pick</b>${E(v.pick)}</div>`)));
+    vs.append(vg);
+    const ids=P.variants.map(v=>v.id),trkU=[...new Set(P.variants.flatMap(v=>v.tracks||[]))];
+    if(trkU.length){vs.append(el("h3","","Track coverage"));const mt=el("table");
+      mt.innerHTML="<thead><tr><th>Track</th>"+ids.map(i=>`<th style="text-align:center">${E(i)}</th>`).join("")+"</tr></thead>";
+      const mb=el("tbody");trkU.forEach(t=>mb.append(el("tr","",`<td>${E(t)}</td>`+ids.map(i=>`<td style="text-align:center;font-family:var(--mono)">${P.variants.find(v=>v.id===i).tracks.includes(t)?"✓":"—"}</td>`).join(""))));mt.append(mb);vs.append(mt)}}
+  const vsel=el("div","meta-row");vsel.append(el("span","","Variant:"));
+  const vseg=el("div","seg");(P.variants||[]).map(v=>v.id).concat("All").forEach(id=>{const b=el("button","",id);b.type="button";
+    b.setAttribute("aria-pressed",selVar===id?"true":"false");
+    b.onclick=()=>{store.set("variant",id);mount()};vseg.append(b)});
+  vsel.append(vseg);vs.append(vsel);
+  // Recipe pipeline
+  if(P.pipeline){const s=sec("pb-recipe","Recipe pipeline");
+    const inVar=st=>selVar==="All"||st.variants.includes(selVar);
+    const done=store.get("stepsDone",{});
+    const prog=el("div","meta-row");const ptxt=el("span");prog.append(ptxt);s.append(prog);
+    const inc=P.pipeline.filter(inVar);
+    const updProg=()=>{ptxt.textContent=`${inc.filter(st=>done[st.step]).length} / ${inc.length} steps in variant ${selVar}`};
+    const l=el("ul","tl");
+    P.pipeline.forEach(st=>{const off=!inVar(st);
+      const li=el("li",off?"step-off":"",`<span class="w">Step ${st.step}${st.effort?" · "+E(st.effort):""} ${off?`<span class="off-tag">not in variant ${E(selVar)}</span>`:""}</span>
+        <strong>${E(st.title)}</strong> <span class="badge ${E(st.confidence)}">${E(st.confidence)}</span>
+        <div class="ev" style="margin:4px 0">${E(st.what)}</div>
+        ${st.platforms&&st.platforms.length?`<div style="margin:4px 0">${chips(st.platforms)}</div>`:""}
+        <div class="kv"><b>Hook</b><span style="font-family:var(--mono);font-size:.78rem">${E(st.halo)}</span></div>
+        <div class="kv"><b>Judge step</b>${E(st.judge)}</div><div class="kv"><b>Rubric</b>${E(st.rubric)}</div>
+        ${st.evidence?`<details><summary style="cursor:pointer;font-size:.8rem;font-family:var(--mono);color:var(--ink-soft)">evidence</summary><p class="note">${E(st.evidence)}</p></details>`:""}`);
+      const lb=el("label","",'');const cb=el("input");cb.type="checkbox";cb.checked=!!done[st.step];
+      cb.onchange=()=>{done[st.step]=cb.checked;store.set("stepsDone",done);updProg()};
+      const wrap=el("div","check-group");lb.append(cb,document.createTextNode("done"));wrap.append(lb);li.append(wrap);l.append(li)});
+    s.append(l);updProg()}
+  // Platforms & credits
+  if(P.resources){const s=sec("pb-platforms","Platforms & credits");
+    const kinds=[...new Set(P.resources.map(r=>r.kind))],fits=[...new Set(P.resources.map(r=>r.fit))];
+    const fc=el("div","chips");fc.innerHTML='<span class="lab">Kind</span>'+["all",...kinds].map(v=>`<button type="button" class="chip" data-f="k" data-v="${E(v)}" aria-pressed="${v==="all"}">${E(v)}</button>`).join("")+'<span class="lab" style="margin-left:8px">Fit</span>'+["all",...fits].map(v=>`<button type="button" class="chip" data-f="f" data-v="${E(v)}" aria-pressed="${v==="all"}">${E(v)}</button>`).join("");
+    s.append(fc);const rl=el("div");s.append(rl);
+    const useSet=new Set(P.pipeline?P.pipeline.filter(st=>selVar==="All"||st.variants.includes(selVar)).flatMap(st=>st.platforms||[]):[]);
+    const flt={k:"all",f:"all"};
+    const drawRes=()=>{rl.innerHTML="";P.resources.filter(r=>(flt.k==="all"||r.kind===flt.k)&&(flt.f==="all"||r.fit===flt.f)).forEach(r=>{
+      rl.append(el("div","card"+(useSet.has(r.name)?" hl-card":""),`<div class="top"><h4>${E(r.name)}</h4><span><span class="badge kind">${E(r.kind)}</span> <span class="badge ${E(r.fit)}">fit: ${E(r.fit)}</span> ${r.mapping==="inferred"?'<span class="tag-inferred">inferred</span>':""}</span></div>
+        ${useSet.has(r.name)?'<div class="crit">in selected variant</div>':""}
+        <div class="kv"><b>Credit</b>${E(r.credit)}</div><div class="kv"><b>Gives</b>${E(r.gives)}</div><div class="kv"><b>Fit for us</b>${E(r.fitForUs)}</div>
+        <div class="kv"><b>Hook</b><span style="font-family:var(--mono);font-size:.78rem">${E(r.halo)}</span></div><div class="kv"><b>Track</b>${E(r.track)}</div>`))});
+      if(!rl.children.length)rl.append(el("p","","No resources match the filters."))};
+    fc.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{flt[b.dataset.f]=b.dataset.v;fc.querySelectorAll(`.chip[data-f="${b.dataset.f}"]`).forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));drawRes()});
+    drawRes()}
+  // Budget & risks
+  if(P.budget||P.risks){const s=sec("pb-budget","Budget & risks");
+    if(P.budget){const t=el("table");t.innerHTML="<thead><tr><th>Item</th><th>Platform</th><th>Estimate</th><th>Basis</th></tr></thead>";
+      const bd=el("tbody");P.budget.forEach(x=>bd.append(el("tr","",`<td>${E(x.item)}</td><td>${E(x.platform)}</td><td>${E(x.estimate)}</td><td>${E(x.basis)}</td>`)));t.append(bd);s.append(t)}
+    if(P.risks){s.append(el("h3","","Risks"));const t=el("table");t.innerHTML="<thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>";
+      const bd=el("tbody");P.risks.forEach(x=>bd.append(el("tr","",`<td>${E(x.risk)}</td><td>${E(x.mitigation)}</td>`)));t.append(bd);s.append(t)}}
+}
+// ---------- generic block renderer (extraTabs) ----------
+const RMO=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let PRINTALL=false;
+const TONE=["good","warn","bad","neutral"].includes.bind(["good","warn","bad","neutral"]);
+const tone=t=>TONE(t)?t:"neutral";
+const _io=("IntersectionObserver" in window&&!RMO)?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");x.target.querySelectorAll(".fill[data-w]").forEach(f=>f.style.width=f.dataset.w);_io.unobserve(x.target)}}),{threshold:.12}):null;
+function revealNow(s){s.classList.add("in");s.querySelectorAll(".fill[data-w]").forEach(f=>f.style.width=f.dataset.w)}
+function obs(s){
+  if(!_io||s.getBoundingClientRect().top<innerHeight)revealNow(s);else _io.observe(s);
+  setTimeout(()=>{if(!s.classList.contains("in")&&s.getBoundingClientRect().top<innerHeight*2)revealNow(s)},2000)}
+function xsec(b,tabId,i){const s=el("section","xsec");s.id=b.id||`${tabId}-b${i}`;if(b.type==="hero")s.classList.add("hero");if(b.title&&b.type!=="hero"){s.append(el("h3","",E(b.title)))}if(b.caption)s.append(el("p","xcap",E(b.caption)));return s}
+const BLOCKS={
+ hero(b,s){const k=el("div","kicker",E(b.kicker));s.insertBefore(k,s.firstChild);
+   s.append(el("h3","",E(b.title)));s.append(el("p","lede",E(b.lede)));
+   if(b.stats&&b.stats.length){const g=el("div","stats");b.stats.forEach(x=>g.append(el("div","stat",`<div class="sv ${tone(x.tone)}">${E(x.value)}</div><div class="sl">${E(x.label)}</div>`)));s.append(g)}},
+ callout(b,s){const c=el("div","co "+tone(b.tone));c.innerHTML=(b.title?`<h3>${E(b.title)}</h3>`:"")+E(b.text);s.append(c)},
+ bars(b,s){const u=b.unit||"";
+   (b.items||[]).forEach(it=>{const r=el("div","hbar");
+     r.innerHTML=`<div><div class="hb-l">${E(it.label)}</div><div class="hb-n">${E(it.note||"")}</div></div><div class="track"><div class="fill ${tone(it.tone)}" data-w="${Math.max(0,Math.min(100,it.value))}%"></div></div><div class="bv">${it.value}${E(u)}</div>`;s.append(r)});
+   const t=el("table","sr-only");t.innerHTML=`<caption>${E(b.title||"bars")}</caption><thead><tr><th>Label</th><th>Value</th><th>Note</th></tr></thead>`;
+   const bd=el("tbody");(b.items||[]).forEach(i=>bd.append(el("tr","",`<td>${E(i.label)}</td><td>${i.value}${E(u)}</td><td>${E(i.note||"")}</td>`)));t.append(bd);s.append(t)},
+ roadmap(b,s){const stages=b.stages||[];const done=store.get("rm:"+b.id,{});
+   const wrap=el("div","rd-wrap"),track=el("div","rd-track");
+   track.style.gridTemplateColumns=`repeat(${stages.length},1fr)`;
+   const rail=el("div","rd-rail"),prog=el("div","rd-prog");wrap.append(rail,prog);
+   let sel=0;
+   const panel=el("div","rd-panel");
+   const updProg=()=>{let n=0;while(n<stages.length&&done[n])n++;prog.style.width=stages.length>1?(n/(stages.length-1)*100)+"%":"0"};
+   const drawPanel=()=>{if(PRINTALL){panel.innerHTML=stages.map((st,i)=>`<div class="kv"><b>${E(st.name)} — ${E(st.goal)}${done[i]?" ✓":""}</b>${E(st.deliverable)}<br><span class="note">Exit: ${E(st.exit)} · Effort: ${E(st.effort)}</span><ul style="margin:4px 0;padding-left:18px">${(st.items||[]).map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`).join("");return}
+     const st=stages[sel];
+     panel.innerHTML=`<div class="top"><h4>${E(st.name)} — ${E(st.goal)}</h4><span class="badge kind">${E(st.effort)}</span></div>
+       <div class="kv"><b>Deliverable</b>${E(st.deliverable)}</div><div class="kv"><b>Exit test</b>${E(st.exit)}</div>
+       ${st.items?`<div class="kv"><b>Items</b><ul style="margin:4px 0;padding-left:18px">${st.items.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}`;
+     const lb=el("label",""),cb=el("input");cb.type="checkbox";cb.checked=!!done[sel];
+     cb.onchange=()=>{done[sel]=cb.checked;store.set("rm:"+b.id,done);updProg();nodes.forEach((n,i)=>n.classList.toggle("passed",!!done[i]))};
+     const cg=el("div","check-group");lb.append(cb,document.createTextNode("exit passed"));cg.append(lb);panel.append(cg)};
+   const nodes=stages.map((st,i)=>{const col=el("div","rd-stage");
+     const n=el("button","rd-node"+(done[i]?" passed":""));n.type="button";n.setAttribute("aria-label",st.name);
+     n.onclick=()=>{sel=i;nodes.forEach((x,j)=>x.classList.toggle("on",j===sel));drawPanel()};
+     n.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const j=Math.min(stages.length-1,Math.max(0,i+(e.key==="ArrowRight"?1:-1)));sel=j;nodes[j].classList.add("on");nodes.forEach((x,k)=>x.classList.toggle("on",k===j));nodes[j].focus();drawPanel()}};
+     col.append(n,el("div","rd-name",E(st.name)),el("div","rd-goal",E(st.goal)));track.append(col);return n});
+   nodes[0].classList.add("on");
+   const gw=el("div");gw.style.cssText="position:relative";gw.append(track);
+   wrap.append(gw);s.append(wrap,panel);updProg();drawPanel()},
+ lessons(b,s){const g=el("div","lgrid");
+   const tb=el("div","meta-row");const tog=el("button","","Expand all");tog.type="button";tb.append(tog);s.insertBefore(tb,s.firstChild&&s.querySelector(".xcap")?s.children[2]:s.firstChild);
+   const cards=[];
+   tog.onclick=()=>{const open=cards[0]&&cards[0].getAttribute("aria-expanded")!=="true";cards.forEach(c=>c.setAttribute("aria-expanded",open?"true":"false"));tog.textContent=open?"Collapse all":"Expand all"};
+   (b.items||[]).forEach((it,i)=>{const c=el("button","lcard");c.type="button";c.setAttribute("aria-expanded",PRINTALL?"true":"false");
+     c.innerHTML=`<span class="ln">${String(i+1).padStart(2,"0")}</span><h4>${E(it.headline)}</h4><div class="lo">${E(it.oneLiner)}</div>
+       <div class="xp-panel"><div class="lw"><b>Why — evidence</b>${E(it.why||"")}</div><div class="lw"><b>Do next</b>${E(it.doNext||"")}</div>${it.link?`<button type="button" class="gdeeper">${E(it.link.label||"Go deeper")} →</button>`:""}</div>`;
+     c.onclick=e=>{if(e.target.classList.contains("gdeeper")){goDeeper(it.link.tab,it.link.section);return}c.setAttribute("aria-expanded",c.getAttribute("aria-expanded")!=="true"?"true":"false")};
+     c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c)c.click()};
+     cards.push(c);g.append(c)});s.append(g)},
+ flow(b,s){const f=el("div","flow");const panel=el("div","fd-panel");
+   const steps=b.steps||[];let sel=0;
+   const drawPanel=()=>{if(PRINTALL){panel.innerHTML=steps.map((st,i)=>`<div class="kv"><b>${E(st.name||(st.gate?"Gate":""))}</b>${E(st.detail||"")}</div>`).join("");return}
+     const st=steps[sel];panel.innerHTML=`<div class="fdn">${st.gate?"Gate":"Step"} ${sel+1} / ${steps.length}</div><strong>${E(st.name||st.short||"")}</strong><div style="margin-top:4px">${E(st.detail||"")}</div>`};
+   const nodes=steps.map((st,i)=>{const n=el("button","fnode"+(st.gate?" gate":""));n.type="button";
+     n.innerHTML=st.gate?`<div class="gate-d"><span>${E(st.name||"Gate")}</span></div><span class="gs">${E(st.short||"")}</span>`:`${E(st.name)}${st.short?`<small>${E(st.short)}</small>`:""}`;
+     n.onclick=()=>{sel=i;nodes.forEach((x,j)=>x.classList.toggle("on",j===sel));drawPanel()};
+     n.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const j=Math.min(steps.length-1,Math.max(0,i+(e.key==="ArrowRight"?1:-1)));nodes[j].focus();nodes[j].click()}};
+     if(i>0)f.append(el("span","farrow","→"));f.append(n);return n});
+   nodes[0]&&nodes[0].classList.add("on");s.append(f,panel);drawPanel()},
+ rubric(b,s){const items=b.items||[],total=items.reduce((a,x)=>a+x.points,0);
+   const R=54,C=2*Math.PI*R;let off=0;
+   const pal=["#C96442","#4F7A5A","#B7832F","#5E6B7A","#8a5a2b","#6b4f8a"];
+   const w=el("div","donut-wrap");
+   let svg=`<svg width="180" height="180" viewBox="0 0 140 140" role="img" aria-label="${E(b.title||"rubric")}">`;
+   const segs=items.map((it,i)=>{const frac=it.points/total,seg=`<circle class="donut-seg" data-i="${i}" cx="70" cy="70" r="${R}" fill="none" stroke="${pal[i%pal.length]}" stroke-width="18" stroke-dasharray="${frac*C} ${C}" stroke-dashoffset="${-off*C}" transform="rotate(-90 70 70)" tabindex="0"><title>${E(it.label)}: ${it.points}</title></circle>`;off+=frac;return seg});
+   svg+=segs.join("")+`<text x="70" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">${total} pts</text><text x="70" y="82" text-anchor="middle" font-size="8" fill="var(--ink-soft)">total</text></svg>`;
+   const svp=el("div");svp.innerHTML=svg;w.append(svp);
+   const lg=el("div");items.forEach((it,i)=>{const r=el("div","leg-row");r.tabIndex=0;r.dataset.i=i;
+     r.innerHTML=`<span class="ls" style="background:${pal[i%pal.length]}"></span><span><strong>${E(it.label)}</strong></span><span class="lp">${it.points} pts</span><span class="le">${E(it.earn||"")}</span>`;
+     const hl=on=>{r.classList.toggle("hl",on);svp.querySelectorAll(".donut-seg").forEach(c=>c.classList.toggle("dim",on&&+c.dataset.i!==i))};
+     r.onmouseenter=()=>hl(true);r.onmouseleave=()=>hl(false);r.onfocus=()=>hl(true);r.onblur=()=>hl(false);lg.append(r)});
+   svp.querySelectorAll(".donut-seg").forEach(c=>{const i=+c.dataset.i,row=lg.children[i];
+     c.addEventListener("mouseenter",()=>{row.classList.add("hl");svp.querySelectorAll(".donut-seg").forEach(x=>x.classList.toggle("dim",+x.dataset.i!==i))});
+     c.addEventListener("mouseleave",()=>{row.classList.remove("hl");svp.querySelectorAll(".donut-seg").forEach(x=>x.classList.remove("dim"))});
+     c.addEventListener("focus",()=>{row.classList.add("hl")});c.addEventListener("blur",()=>{row.classList.remove("hl")})});
+   w.append(lg);s.append(w)},
+ timeline(b,s){const days=b.days||1;const g=el("div","gantt");
+   const head=el("div","g-head");head.append(el("div"));
+   const dh=el("div","g-days");dh.style.gridTemplateColumns=`repeat(${days},1fr)`;
+   for(let i=1;i<=days;i++)dh.append(el("span","",String(i)));head.append(dh);g.append(head);
+   (b.rows||[]).forEach(r=>{const row=el("div","g-row");row.append(el("div","g-label",E(r.label)));
+     const tr=el("div","g-track");const bar=el("div","g-bar "+tone(r.tone));
+     bar.style.left=((r.start-1)/days*100)+"%";bar.style.width=(Math.max(1,(r.end-r.start+1))/days*100)+"%";
+     bar.title=`${r.label}: day ${r.start}–${r.end}`;tr.append(bar);row.append(tr);g.append(row)});
+   s.append(g);
+   const t=el("table","sr-only");t.innerHTML="<thead><tr><th>Row</th><th>Start day</th><th>End day</th></tr></thead>";
+   const bd=el("tbody");(b.rows||[]).forEach(r=>bd.append(el("tr","",`<td>${E(r.label)}</td><td>${r.start}</td><td>${r.end}</td>`)));t.append(bd);s.append(t)},
+ compare(b,s){const w=el("div","cmp-wrap");const t=el("table","cmp");
+   t.innerHTML="<thead><tr>"+(b.columns||[]).map(c=>`<th>${E(c)}</th>`).join("")+"</tr></thead>";
+   const bd=el("tbody");(b.rows||[]).forEach(r=>bd.append(el("tr","","<td>"+r.map(c=>E(c)).join("</td><td>")+"</td>")));t.append(bd);w.append(t);s.append(w)},
+ checklist(b,s){const ck=store.get("xk:"+b.id,{});const items=b.items||[];
+   const prog=el("div","progress"),pf=el("div");prog.append(pf);const mr=el("div","meta-row"),pt=el("span");mr.append(pt);s.append(prog,mr);
+   const upd=()=>{const d=items.filter((_,i)=>ck[i]).length;pf.style.width=(items.length?100*d/items.length:0)+"%";pt.textContent=`${d} / ${items.length} done`};
+   const grp=el("div","check-group");items.forEach((it,i)=>{const lb=el("label"),cb=el("input");cb.type="checkbox";cb.checked=!!ck[i];
+     cb.onchange=()=>{ck[i]=cb.checked;store.set("xk:"+b.id,ck);upd()};lb.append(cb,document.createTextNode(it));grp.append(lb)});s.append(grp);upd()},
+ canvas(b,s){const cv=store.get("cv:"+b.id,{});
+   (b.fields||[]).forEach((f,i)=>{const d=el("div","cvf");
+     const lb=el("label","",E(f.label));const hid="cv-"+b.id+"-"+i;lb.setAttribute("for",hid);
+     const h=el("span","ch",E(f.hint||""));const ta=el("textarea");ta.id=hid;ta.placeholder=f.hint||"";ta.value=cv[i]||"";
+     ta.oninput=()=>{cv[i]=ta.value;store.set("cv:"+b.id,cv)};d.append(lb,h,ta);s.append(d)});
+   const cb2=el("button","","⧉ Copy as Markdown");cb2.type="button";
+   cb2.onclick=async()=>{const L=["## "+(b.title||"canvas"),""];(b.fields||[]).forEach((f,i)=>L.push(`- **${f.label}:** ${cv[i]||""}`));
+     try{await navigator.clipboard.writeText(L.join("\n"));cb2.textContent="✓ Copied"}catch(e){prompt("Copy:",L.join("\n"))}
+     setTimeout(()=>cb2.textContent="⧉ Copy as Markdown",1500)};s.append(cb2)},
+ splits(b,s){const fixed=b.fixed||{label:"fixed",size:0},steps=b.steps||[],LB=Object.assign({train:"train",test:"test"},b.labels||{});
+   const totals=steps.map(x=>x.train+x.test+fixed.size),mx=Math.max(...totals,1),mn=Math.min(...totals.filter(t=>t>0))||1;
+   const lg=el("div","sp-legend");lg.innerHTML=`<span><i style="background:var(--neutral)"></i>${E(LB.train)}</span><span><i style="background:var(--warn)"></i>${E(LB.test)}</span><span><i style="border:1.5px dashed var(--accent);background:var(--accent-t)"></i>${E(fixed.label)} (${fixed.size}, fixed)</span>`;s.append(lg);
+   if(mx/mn>20)s.append(el("p","note","Bar widths are approximate — totals differ by more than 20× (not to scale)."));
+   steps.forEach(st=>{const row=el("div","sp-row"),tot=st.train+st.test+fixed.size;
+     row.innerHTML=`<div class="sp-top"><span><strong>${E(st.label)}</strong></span><span class="note" style="margin:0">${st.train} ${E(LB.train)} + ${st.test} ${E(LB.test)} + ${fixed.size} ${E(fixed.label)}</span></div>`;
+     const bar=el("div","sp-bar");
+     const w=v=>Math.max(v/mx*100,v>0?2.5:0);
+     [["sp-train",st.train],["sp-test",st.test],["sp-fixed",fixed.size]].forEach(([c,v])=>{const sg=el("div","sp-seg "+c);sg.style.width=w(v)+"%";sg.title=`${v}`;bar.append(sg)});
+     row.append(bar);if(st.note)row.append(el("div","sp-note",E(st.note)));s.append(row)})},
+ moscow(b,s){const cols=[["must","Must"],["should","Should"],["could","Could"],["wont","Won't"]];
+   const items=b.items||[];
+   if(!items.length&&b.empty){s.append(el("div","mempty",E(b.empty)));return}
+   const bd=el("div","mboard");
+   cols.forEach(([k,lab])=>{const its=items.filter(x=>x.priority===k);
+     const col=el("div","mcol");col.append(el("h4","",`${E(lab)} (${its.length})`));
+     its.forEach(it=>{const c=el("button","mitem");c.type="button";c.setAttribute("aria-expanded","false");
+       c.innerHTML=`${E(it.label)}<div class="mn">${E(it.note||"")}</div>`;
+       c.onclick=()=>c.setAttribute("aria-expanded",c.getAttribute("aria-expanded")!=="true"?"true":"false");col.append(c)});
+     bd.append(col)});s.append(bd)}
+};
+function renderXT(main,tabId){const tab=(DATA.extraTabs||[]).find(t=>t.id===tabId);main.innerHTML="";if(!tab)return;
+  tab.blocks.forEach((b,i)=>{const fn=BLOCKS[b.type];if(!fn)return;const s=xsec(b,tabId,i);fn(b,s);main.append(s);obs(s)})}
+let activeTab="pm";
+const TABS=()=>{const l=[["pm",DATA.meta.tabLabel||"Post-mortem"]];if(DATA.playbook)l.push(["playbook",DATA.playbook.tabLabel||"Playbook"]);(DATA.extraTabs||[]).forEach(t=>l.push([t.id,t.label]));return l};
+function navFor(t){if(t==="pm")return SECTIONS.slice();if(t==="playbook")return PB_SECTIONS.slice();
+  const tb=(DATA.extraTabs||[]).find(x=>x.id===t);if(!tb)return[];
+  return tb.blocks.map((b,i)=>{const id=b.id||`${tb.id}-b${i}`;return b.title?[id,b.type==="hero"?"Overview":b.title]:null}).filter(Boolean)}
+function renderTab(t,elm){if(t==="pm")renderPM(elm);else if(t==="playbook")renderPB(elm);else renderXT(elm,t)}
+function hashTab(h){const id=(h||"").replace(/^#/,"");if(!id)return null;
+  if(TABS().some(([t])=>t===id))return[id,null];
+  if(id==="postmortem")return["pm",null];
+  if(SECTIONS.some(s=>s[0]===id))return["pm",id];
+  if(DATA.playbook&&PB_SECTIONS.some(s=>s[0]===id))return["playbook",id];
+  for(const tb of DATA.extraTabs||[]){if(tb.blocks.some((b,i)=>(b.id||`${tb.id}-b${i}`)===id))return[tb.id,id]}
+  return null}
+function flashSec(id){requestAnimationFrame(()=>{const t=document.getElementById(id);if(!t)return;
+  for(const x of document.getElementById("main").querySelectorAll(".xsec")){revealNow(x);if(x===t)break}
+  t.scrollIntoView({block:"start"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),1700)})}
+window.addEventListener("beforeprint",()=>{document.querySelectorAll(".xsec").forEach(revealNow)});
+function goDeeper(tab,sec){if(tab!==activeTab)selectTab(tab,false);PUSH("#"+sec);flashSec(sec)}
+function selectTab(t,push){if(!TABS().some(([id])=>id===t))t="pm";activeTab=t;store.set("tab",t);
+  document.querySelectorAll("#tabbar [role=tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));
+  document.getElementById("nav").innerHTML=navFor(t).map(([id,l])=>`<a href="#${id}">${E(l)}</a>`).join("")+'<span class="spacer"></span>';
+  const main=document.getElementById("main"),alt=document.getElementById("printAlt");
+  main.setAttribute("role","tabpanel");main.setAttribute("aria-labelledby","tab-"+t);
+  main.className=(t==="pm"||t==="playbook")?"wrap":"wrap wide";
+  PRINTALL=false;renderTab(t,main);
+  alt.innerHTML="";PRINTALL=true;
+  TABS().filter(([id])=>id!==t).forEach(([id])=>{const d=el("div");renderTab(id,d);alt.append(d)});
+  PRINTALL=false;
+  if(push!==false)PUSH("#"+t)}
+function mount(){setHeader();
+  const tb=document.getElementById("tabbar"),ti=document.getElementById("tabinner");
+  const tabs=TABS();
+  if(tabs.length>1){tb.style.display="block";ti.innerHTML="";
+    tabs.forEach(([id,lab])=>{const b=el("button","",E(lab));b.type="button";b.setAttribute("role","tab");b.id="tab-"+id;b.dataset.tab=id;
+      b.onclick=()=>selectTab(id);ti.append(b)});
+    ti.onkeydown=e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const bs=[...ti.querySelectorAll("[role=tab]")];
+      const i=bs.findIndex(b=>b.getAttribute("aria-selected")==="true");const j=(i+(e.key==="ArrowRight"?1:bs.length-1))%bs.length;bs[j].focus();selectTab(bs[j].dataset.tab)};
+  }else tb.style.display="none";
+  const hit=hashTab(location.hash);
+  const stored=store.get("tab","pm");
+  const want=hit?hit[0]:(TABS().some(([id])=>id===stored)?stored:"pm");
+  selectTab(want,false);
+  if(hit&&hit[1])flashSec(hit[1])}
+window.addEventListener("hashchange",()=>{const hit=hashTab(location.hash);if(hit){if(hit[0]!==activeTab)selectTab(hit[0],false);if(hit[1])flashSec(hit[1])}});
+// markdown export
+function buildMarkdown(){
+  const d=DATA,L=[];L.push(`# ${d.meta.title}`,`_${d.meta.subtitle}_`,`Prepared ${d.meta.prepared}`,`> ${d.meta.caveat}`);
+  if(d.competition){const c=d.competition;L.push("","## Competition",`**${c.name}** — ${c.dates}`,c.rule);
+    (c.prizes||[]).forEach(x=>L.push("- Prize: "+x));(c.tracks||[]).forEach(x=>L.push("- Track: "+x))}
+  L.push("","## Facts");
+  (d.facts||[]).forEach(f=>L.push(`- **${f.label}:** ${f.value} _(${f.source})_`));
+  if(d.timeline){L.push("","## Timeline");d.timeline.forEach(x=>L.push(`- ${x.when} — ${x.event}`))}
+  if(d.activity){L.push("","## "+(d.activity.title||"Activity"));d.activity.series.forEach(s=>L.push(`- ${s.label}: ${s.value}`));if(d.activity.note)L.push("_"+d.activity.note+"_")}
+  L.push("","## Likely gaps");(d.gaps||[]).forEach(g=>L.push(`${g.rank}. **${g.title}** [${g.confidence}/${g.type}] — ${g.criterion}\n   ${g.evidence}\n   _Lesson: ${g.lesson}_`));
+  if(d.applicationStage){L.push("","### Application-stage reasons (reference)","_"+d.applicationStage.note+"_");(d.applicationStage.items||[]).forEach(x=>L.push(`- **${x.criterion}** [${x.confidence}] — ${x.evidence}`))}
+  if(d.requirements){L.push("","## Requirements","| Rule | Source | Status | Note |","|---|---|---|---|");d.requirements.forEach(x=>L.push(`| ${x.rule} | ${x.source} | ${x.status} | ${x.note} |`))}
+  if(d.results){const r=d.results;L.push("","## Results");if(r.note)L.push("_"+r.note+"_");
+    if(r.headline){L.push("| Split | Base | Tuned | Change |","|---|---|---|---|");r.headline.forEach(x=>L.push(`| ${x.split||"—"} | ${x.base||"—"} | ${x.tuned||"—"} | ${x.change||"—"} |`))}
+    if(r.versions){L.push("","| Version | Rows | Dev | Regression | Fresh |","|---|---|---|---|---|");r.versions.forEach(x=>L.push(`| ${x.version||"—"} | ${x.rows||"—"} | ${x.dev||"—"} | ${x.regression||"—"} | ${x.fresh||"—"} |`))}
+    if(r.takeaway)L.push("","> "+r.takeaway)}
+  L.push("","## Track guidance");(d.trackGuidance.items||[]).forEach(t=>L.push(`- **${t.track}** (${t.partner}, ${t.kind}, fit ${t.fit}${t.entered?", entered":""}) — ${t.whatYouDid}`));
+  L.push("","## Plan","| Phase | Action | Criterion | Time |","|---|---|---|---|");(d.plan||[]).forEach(p=>L.push(`| ${p.phase} | ${p.action} | ${p.criterion} | ${p.time} |`));
+  if(d.corrections){L.push("","## Corrections","| Was | Now | Why |","|---|---|---|");d.corrections.forEach(x=>L.push(`| ${x.was} | ${x.now} | ${x.why} |`))}
+  L.push("","## Open questions");(d.openQuestions||[]).forEach(q=>L.push(`- ${q}`));
+  if(d.pending){L.push("","### Pending actions");d.pending.forEach(x=>L.push(`- [ ] ${x}`))}
+  if(d.method){const m=d.method;L.push("","## Method & limits");
+    if(m.steps){L.push("Steps:");m.steps.forEach(x=>L.push(`- ${x}`))}
+    if(m.notUsed){L.push("Not used:");m.notUsed.forEach(x=>L.push(`- ${x}`))}
+    if(m.limits){L.push("Limits:");m.limits.forEach(x=>L.push(`- ${x}`))}}
+  if(d.playbook){const P=d.playbook;L.push("","## "+(P.tabLabel||"Playbook"),"",`**${P.title}**`,P.intro||"");
+    if(P.caveat)L.push("> "+P.caveat);
+    if(P.keyInsight){L.push("","**"+P.keyInsight.title+"** — "+P.keyInsight.text);(P.keyInsight.sources||[]).forEach(s=>L.push(`  - ${s}`))}
+    if(P.context){L.push("","### Context check","_"+P.context.verdict+"_","Covered:");
+      (P.context.covered||[]).forEach(x=>L.push(`- [${x.source}](${x.url}) — ${x.gives}`));
+      L.push("Missing:");(P.context.missing||[]).forEach(x=>L.push(`- **${x.item}** (${x.impact}) — ${x.why}`))}
+    if(P.constraints){L.push("","### Constraints");P.constraints.forEach(x=>L.push(`- ${x.text} _(${x.source})_`))}
+    if(P.variants){L.push("","### Variants");P.variants.forEach(v=>L.push(`- **${v.id} — ${v.name}** (${(v.tracks||[]).join(", ")}) — ${v.summary} Cost: ${v.cost}. Risk: ${v.risk}. ${v.pick}`))}
+    if(P.pipeline){L.push("","### Recipe pipeline");P.pipeline.forEach(st=>L.push(`${st.step}. **${st.title}** [${st.confidence}] (${(st.variants||[]).join("/")}) — ${st.what}`))}
+    if(P.resources){L.push("","### Platforms & credits");P.resources.forEach(r=>L.push(`- **${r.name}** [${r.kind}, fit ${r.fit}${r.mapping==="inferred"?", inferred":""}] — ${r.credit}. ${r.fitForUs}`))}
+    if(P.budget){L.push("","### Budget","| Item | Platform | Estimate | Basis |","|---|---|---|---|");P.budget.forEach(x=>L.push(`| ${x.item} | ${x.platform} | ${x.estimate} | ${x.basis} |`))}
+    if(P.risks){L.push("","### Risks","| Risk | Mitigation |","|---|---|");P.risks.forEach(x=>L.push(`| ${x.risk} | ${x.mitigation} |`))}}
+  (d.extraTabs||[]).forEach(t=>{L.push("","## "+t.label);
+    t.blocks.forEach(b=>{const T=b.title?`\n### ${b.title}`:"";
+      switch(b.type){
+        case "hero":L.push("",`### ${b.title}`,b.lede||"");(b.stats||[]).forEach(x=>L.push(`- ${x.value} — ${x.label}`));break;
+        case "callout":L.push("",`> **${b.title||"Note"}** — ${b.text}`);break;
+        case "bars":L.push(T);(b.items||[]).forEach(i=>L.push(`- ${i.label}: ${i.value}${b.unit||""}${i.note?" — "+i.note:""}`));break;
+        case "roadmap":{const done=store.get("rm:"+b.id,{});L.push(T);(b.stages||[]).forEach((st,i)=>L.push(`- [${done[i]?"x":" "}] **${st.name}** (${st.goal}) — ${st.deliverable} · Exit: ${st.exit} · ${st.effort}`));break}
+        case "lessons":L.push(T);(b.items||[]).forEach((it,i)=>L.push(`${i+1}. **${it.headline}** — ${it.oneLiner}\n   Why: ${it.why||""}\n   Do next: ${it.doNext||""}`));break;
+        case "flow":L.push(T);(b.steps||[]).forEach((st,i)=>L.push(`${i+1}. ${st.gate?"◆ GATE — ":""}${st.name||""}: ${st.short||""} — ${st.detail||""}`));break;
+        case "rubric":L.push(T);(b.items||[]).forEach(i=>L.push(`- ${i.label}: ${i.points} pts — ${i.earn||""}`));break;
+        case "timeline":L.push(T);(b.rows||[]).forEach(r=>L.push(`- ${r.label}: day ${r.start}–${r.end}`));break;
+        case "compare":L.push(T,"|"+(b.columns||[]).join("|")+"|","|"+(b.columns||[]).map(()=>"---").join("|")+"|");(b.rows||[]).forEach(r=>L.push("|"+r.join("|")+"|"));break;
+        case "checklist":{const ck=store.get("xk:"+b.id,{});L.push(T);(b.items||[]).forEach((it,i)=>L.push(`- [${ck[i]?"x":" "}] ${it}`));break}
+        case "canvas":{const cv=store.get("cv:"+b.id,{});L.push(T);(b.fields||[]).forEach((f,i)=>L.push(`- **${f.label}:** ${cv[i]||""}`));break}
+        case "splits":L.push(T);(b.steps||[]).forEach(x=>L.push(`- ${x.label}: ${(b.labels||{}).train||"train"} ${x.train} + ${(b.labels||{}).test||"test"} ${x.test} + ${b.fixed?b.fixed.label:"fixed"} ${b.fixed?b.fixed.size:0}${x.note?" — "+x.note:""}`));break;
+        case "moscow":L.push(T);if(!b.items||!b.items.length)L.push("_"+(b.empty||"")+"_");else b.items.forEach(i=>L.push(`- [${i.priority}] ${i.label}${i.note?" — "+i.note:""}`));break}
+    })});
+  return L.join("\n")}
+document.getElementById("copyMd").onclick=async()=>{
+  try{await navigator.clipboard.writeText(buildMarkdown());document.getElementById("copyMd").textContent="✓ Copied"}catch(e){prompt("Copy:",buildMarkdown())}
+  setTimeout(()=>document.getElementById("copyMd").textContent="⧉ Copy as Markdown",1500)};
+try{const imp=LS.g("pm:imported");if(imp)DATA=JSON.parse(imp)}catch(e){}
+mount();
+</script>
+</body>
+</html>

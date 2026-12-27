@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Digital Twins at Reality Check: a camera-guided robot policy, simulation results, and lessons from a London robotics hackathon.">
+  <title>Digital Twins · Reality Check robotics hackathon</title>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    .content { max-width: 52rem; }
+    .content h1 { margin-top: 0; font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.25rem); }
+    .content h2 { margin: 2rem 0 0.75rem; font-family: var(--font-display); font-size: 1.25rem; }
+    .content p, .content li { color: var(--text-secondary); }
+    .content ul { padding-left: 1.25rem; }
+    .meta-row, .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+    .table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    table.data th, table.data td { padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-subtle); }
+    table.data th { background: var(--bg-elevated); font-weight: 600; }
+    .callout { margin: 1.25rem 0; padding: 1rem 1.125rem; border-left: 3px solid var(--cta); background: var(--bg-surface); border-radius: 0 var(--radius) var(--radius) 0; color: var(--text-secondary); }
+    .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; padding: 0; list-style: none; }
+    .content .flow { padding-left: 0; }
+    .flow li { padding: 0.85rem; border: 1px solid var(--border-subtle); border-radius: var(--radius); background: var(--bg-surface); }
+    .flow strong { display: block; color: var(--text-primary); }
+    pre { overflow-x: auto; padding: 1rem; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+    .snapshot { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">neomatrix369 <small>github.io</small></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="../">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="https://github.com/neomatrix369/digital-twins" rel="noopener">GitHub repo</a>
+    </nav>
+  </header>
+  <main class="site-main content">
+    <p><span class="tag">robotics</span> <span class="tag tag--interactive">reality check hackathon</span></p>
+    <h1>Digital Twins — teaching a robot to sort fasteners</h1>
+    <dl class="story-bits">
+      <div><dt>Why</dt><dd>At Reality Check, teams built a robot policy in a simulated workshop, with a chance for the top three to try a real arm.</dd></div>
+      <div><dt>Problem</dt><dd>The robot had to use camera views and a written instruction to pick the right bolt, nut or washer and put it in the right place.</dd></div>
+      <div><dt>Built</dt><dd>A camera-guided policy that plans a goal, then uses programmed skills to move and check its work.</dd></div>
+      <div><dt>Result</dt><dd>The team later reported a best recorded simulation score of 79.40. No physical-arm result was reported.</dd></div>
+    </dl>
+    <div class="meta-row"><span class="tag">London · 28–29 Nov 2026</span><span class="tag">UR12e + Robotiq 2F-140</span><span class="tag">MuJoCo simulation</span></div>
+    <p>Think of the policy as a set of eyes, a task list and a toolbox. The eyes locate parts; the task list chooses what goes where; the toolbox contains motions for picking and placing them. The team was <strong>Emilija Tashevska, Lily, Mani Sarkar and Salvina Zahir</strong>, as credited in its <a href="https://github.com/neomatrix369/digital-twins/blob/3838204/docs/space/article.md" rel="noopener">later project article</a>.</p>
+    <div class="cta-row">
+      <a class="button button--primary" href="https://github.com/neomatrix369/digital-twins" rel="noopener">Explore the code</a>
+      <a class="button" href="https://huggingface.co/digital-twins-rc/scripted" rel="noopener">Model weights</a>
+      <a class="button" href="https://github.com/lucasucal/reality-check-contestants" rel="noopener">Organisers' pack</a>
+    </div>
+    <h2>How the policy works</h2>
+    <p>The evaluation gives the policy three camera views, robot state, an instruction and, when provided, goal images. It returns robot movements and gripper commands. The <a href="https://github.com/neomatrix369/digital-twins/blob/main/docs/architecture.md" rel="noopener">architecture notes</a> describe the loop:</p>
+    <ol class="flow" aria-label="Policy workflow">
+      <li><strong>1. See</strong> Locate the fixture and parts in camera images.</li>
+      <li><strong>2. Plan</strong> Choose a part and destination using rules; Qwen3-VL-8B can help when available.</li>
+      <li><strong>3. Move</strong> Use scripted tray, hole, pocket or washer skills, with motion limits.</li>
+      <li><strong>4. Check</strong> Review grip and placement, then continue, retry or stop.</li>
+    </ol>
+    <p>The rule-based planner can run on CPU; the optional model needs its weights and an NVIDIA GPU. An earlier SmolVLA fine-tuning experiment used Modal, but the documented submission entry point is the scripted policy. The team also used Modal to evaluate candidates in simulation.</p>
+    <h2>Results over time</h2>
+    <p>These are <strong>team-reported simulation results</strong>, not a physical robot result. The event score is an aggregate; it can exceed 100 on an individual task. The later <a href="https://github.com/neomatrix369/digital-twins/blob/3838204/docs/space/article.md" rel="noopener">run history and evidence notes</a> draw on team presentation and judging records.</p>
+    <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">Team's description</th></tr></thead><tbody>
+      <tr><td>#103</td><td>6.88</td><td>SmolVLA experiment</td></tr>
+      <tr><td>#142</td><td>26.82</td><td>Hole and pocket skills and goal images</td></tr>
+      <tr><td>#179</td><td>54.42</td><td>Wider survey and optional Qwen planner</td></tr>
+      <tr><td>#353</td><td>79.11</td><td>Restored a standing-bolt skill</td></tr>
+      <tr><td>#407</td><td>79.40</td><td>Rechecked unplaced parts and nudged bolts off the tray rim</td></tr>
+    </tbody></table></div>
+    <p class="snapshot">At Sun 29 Nov 01:30, the <a href="https://github.com/neomatrix369/digital-twins/blob/main/STATUS.md" rel="noopener">status snapshot</a> reported #179 as best, 14th of 20 at that moment. The later article reports #407 as the best recorded score; it does not establish a final rank.</p>
+    <div class="callout"><strong>Practice is not the leaderboard:</strong> in the team's own hidden-style suite, bore successes improved from 5/16 to 15/16 and pocket successes from 13/16 to 16/16 in one comparison, with no protective stops. These were proxy tasks, not the organisers' hidden tasks. <a href="https://github.com/neomatrix369/digital-twins/blob/main/STATUS.md" rel="noopener">Source: status notes</a>.</div>
+    <h2>What the team learned</h2>
+    <ul>
+      <li><strong>Look beyond the total.</strong> A better overall score hid a regression in one hidden task; restoring an earlier skill helped the next run. The actual hidden instructions remained private.</li>
+      <li><strong>Test perception and planning separately.</strong> A robot cannot place a part it has not detected. The team's <a href="https://github.com/neomatrix369/digital-twins/blob/3838204/docs/space/article.md" rel="noopener">later analysis</a> separates plan comparisons from whole-policy scores.</li>
+      <li><strong>Use practice to catch regressions.</strong> The team's own task packs helped compare changes, but were not the official hidden evaluation.</li>
+    </ul>
+    <p>The work was agent-assisted: the <a href="https://github.com/neomatrix369/digital-twins/blob/main/STATUS.md" rel="noopener">team status</a> assigns Emilija and Claude to integration and testing, Devin to skills and twin work, and Codex to detector code. It describes Emilija as responsible for submissions and key decisions.</p>
+    <h2>Run the simulator</h2>
+    <p>The <a href="https://github.com/neomatrix369/digital-twins#run-it" rel="noopener">project README</a> requires Python 3.12 and <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a>. This macOS example runs the public tasks; on Linux use <code>MUJOCO_GL=egl</code> instead.</p>
+    <pre><code>git clone https://github.com/neomatrix369/digital-twins &amp;&amp; cd digital-twins
+ git clone https://github.com/lucasucal/reality-check-contestants ../contestant-pack
+MUJOCO_GL=cgl uv run --no-project --python 3.12 --with numpy --with pillow --with scipy --with opencv-python-headless \
+  --with mujoco==4.0.1 python training/scripts/scripted_eval.py --tasks public --seeds 0 --engine-dir ../contestant-pack/engine --out /tmp/rc-run</code></pre>
+    <p>See the README for practice tasks, the pinned weights revision and setup details. The <a href="https://github.com/lucasucal/reality-check-contestants" rel="noopener">contestant pack</a> documents the simulator and rules.</p>
+  </main>
+  <footer class="site-footer"><p>Project sources: <a href="https://github.com/neomatrix369/digital-twins" rel="noopener">Digital Twins</a> · <a href="https://github.com/lucasucal/reality-check-contestants" rel="noopener">Reality Check contestant pack</a></p></footer>
+  <script src="../assets/js/social-bar.js"></script>
+</body>
+</html>

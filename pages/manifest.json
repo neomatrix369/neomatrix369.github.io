@@ -75,8 +75,40 @@
       ]
     },
     {
+      "title": "Digital Twins · Reality Check",
+      "description": "Robotics hackathon: camera-based policy for a UR12e arm in simulation.",
+      "kind": "group",
+      "children": [
+        {
+          "title": "Project page",
+          "description": "Architecture, results over time, lessons, and how to run it.",
+          "href": "pages/digital-twins-reality-check.html",
+          "kind": "static"
+        }
+      ]
+    },
+    {
+      "title": "Halo competition",
+      "description": "Post-training entry on White Circle's Halo: results, lessons, and a reusable playbook.",
+      "kind": "group",
+      "children": [
+        {
+          "title": "Project page",
+          "description": "What we learned and the self-reported results.",
+          "href": "pages/halo-competition.html",
+          "kind": "static"
+        },
+        {
+          "title": "Post-mortem report",
+          "description": "Interactive offline report: facts, rubric, gaps, plan for next time.",
+          "href": "demos/halo-postmortem/",
+          "kind": "interactive"
+        }
+      ]
+    },
+    {
       "title": "Projects",
-      "description": "11 open source repos & benchmarks — AgentVetter, SIE, rag-params-finder, FalsifyBench, Self-Improving Teams, RagCheck, and more.",
+      "description": "13 open source repos & benchmarks — AgentVetter, SIE, rag-params-finder, FalsifyBench, Self-Improving Teams, RagCheck, and more.",
       "href": "pages/projects.html",
       "kind": "static"
     },
