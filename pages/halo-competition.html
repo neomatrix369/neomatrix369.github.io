@@ -20,7 +20,8 @@
     table.data th { background: var(--bg-elevated); font-weight: 600; }
     .callout { margin: 1.25rem 0; padding: 1rem 1.125rem; border-left: 3px solid var(--cta); background: var(--bg-surface); border-radius: 0 var(--radius) var(--radius) 0; color: var(--text-secondary); }
   </style>
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico">
 </head>
 <body>
   <header class="site-header">
@@ -50,7 +51,7 @@
     <p>The entry used <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> with LoRA supervised fine-tuning to predict exact Python standard output. It entered the Mistral post-training track and the Modal best-use track. The <a href="https://whitecircle.com/halo/competition/submissions" rel="noopener">submission listing</a> and <a href="https://huggingface.co/spaces/neomatrix369/python-output-precisely" rel="noopener">entry write-up</a> are the sources for the entry; the <a href="../demos/halo-postmortem/">post-mortem</a> collects the evidence and its limits.</p>
     <h2>Results: familiar checks versus new problems</h2>
     <p>Self-reported exact stdout matches. Development examples were used to select versions. Evaluation used seeds 17, 29 and 43 unless noted; the sealed set was run once, with no base-model run. Small sets and reused selection panels limit the conclusions.</p>
-    <div class="table-wrap"><table class="data" aria-label="Self-reported evaluation results"><thead><tr><th scope="col">Split</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th></tr></thead><tbody>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Evaluation results, scrollable"><table class="data" aria-label="Self-reported evaluation results"><thead><tr><th scope="col">Split</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th></tr></thead><tbody>
           <tr><td>Development (used to select)</td><td>0/6</td><td>6/6</td><td>+100 pp</td></tr>
           <tr><td>Regression (headline)</td><td>0/8</td><td>5/8</td><td>+62.5 pp</td></tr>
           <tr><td>Original diagnostics</td><td>0/12</td><td>4/12</td><td>+33.3 pp</td></tr>
@@ -61,7 +62,7 @@
     <p>The 0 to 0.625 headline is 0/8 to 5/8 on the regression set; it does not establish a gain on unseen programs.</p>
     <h2>Version history</h2>
     <p>Self-reported checkpoints from the post-mortem; a dash means no value was listed. Fresh diagnostics and the sealed set are different tests. Later 30-row variants reached 0–2/12 on fresh diagnostics: more rows alone did not establish a reliable fresh-set gain.</p>
-    <div class="table-wrap"><table class="data" aria-label="Self-reported version history"><thead><tr><th scope="col">Version</th><th scope="col">Training rows</th><th scope="col">Dev</th><th scope="col">Regression</th><th scope="col">Fresh / other</th></tr></thead><tbody>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Version history, scrollable"><table class="data" aria-label="Self-reported version history"><thead><tr><th scope="col">Version</th><th scope="col">Training rows</th><th scope="col">Dev</th><th scope="col">Regression</th><th scope="col">Fresh / other</th></tr></thead><tbody>
           <tr><td>v0.1</td><td>12</td><td>4/6</td><td>3/8</td><td>—</td></tr>
           <tr><td>v0.2</td><td>—</td><td>4/6</td><td>4/8</td><td>—</td></tr>
           <tr><td>v0.3</td><td>—</td><td>6/6</td><td>4/8</td><td>sealed 0/6</td></tr>
@@ -84,11 +85,11 @@
     </ol>
     <p>These are proposed improvements, not proven fixes: increasing the training set from 15 to 30 rows alone did not resolve the fresh-example problem.</p>
     <h2>Deadline and submission risks</h2>
-    <p>The post-mortem records a cutoff of 13 December at 11:59 p.m. Pacific (14 December, 07:59 UTC). The submissions page recorded a commit after that cutoff. Which commit judges used, and whether timing affected the outcome, are unknown. At cutoff there were no submitted trajectories, no video, and the demo field led to a Modal job page rather than an interactive demo. See the <a href="../demos/halo-postmortem/">post-mortem</a> for evidence and confidence levels.</p>
+    <p>The post-mortem records a cutoff of 13 December at 11:59 p.m. Pacific (14 December, 07:59 UTC). The submissions page recorded a commit after that cutoff. Which commit judges used, and whether timing affected the outcome, are unknown. There were no submitted trajectories at cutoff. The submissions page lists no video, and its demo field leads to a Modal job page rather than an interactive demo. See the <a href="../demos/halo-postmortem/">post-mortem</a> for evidence and confidence levels.</p>
     <h2>Competition and sponsor tracks</h2>
     <p>White Circle’s <a href="https://whitecircle.com/halo/competition" rel="noopener">competition page</a> lists the event as 1–13 December and $250,000 in cash prizes. The Mistral post-training track focused on improving a Mistral model; Modal’s best-use track focused on an interesting use of its platform. The post-mortem describes other partner tracks and separates the authors’ suggestions from official criteria.</p>
     <h2>About Halo and sources</h2>
-    <p><a href="https://github.com/whitecircle/halo" rel="noopener">Halo</a> is White Circle’s open-source framework for training language and multimodal models. It supports pre-training, supervised fine-tuning, preference optimisation and asynchronous multi-turn reinforcement learning, alongside distributed training techniques. Mani’s <a href="https://github.com/neomatrix369/halo" rel="noopener">repository</a> is a fork of White Circle’s Apache-2.0-licensed upstream project. Credit to White Circle and its contributors.</p>
+    <p><a href="https://github.com/whitecircle/halo" rel="noopener">Halo</a> is White Circle’s open-source framework for training language and multimodal models. It supports pre-training, supervised fine-tuning, preference optimisation and asynchronous multi-turn reinforcement learning, alongside distributed training techniques. Mani’s <a href="https://github.com/neomatrix369/halo" rel="noopener">repository</a> is a fork of White Circle’s upstream project, which is released under the <a href="https://github.com/whitecircle/halo/blob/main/LICENSE" rel="noopener">Halo License</a> (Apache 2.0 with supplemental terms). Credit to White Circle and its contributors.</p>
     <p>More: <a href="https://whitecircle.com/research/halo" rel="noopener">Halo research</a> · <a href="https://whitecircle.com/halo/docs" rel="noopener">documentation</a> · <a href="https://pypi.org/project/whitehalo/" rel="noopener">whitehalo on PyPI</a>.</p>
   </main>
   <footer class="site-footer"><p>Post-mortem based on the public submission and entry write-up · Halo by <a href="https://github.com/whitecircle/halo" rel="noopener">White Circle</a></p></footer>

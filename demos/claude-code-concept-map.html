@@ -24,6 +24,7 @@
   header h1 { font-size: 14px; font-weight: 600; color: var(--text); }
   .home-link { font-size: 12px; color: var(--text2); text-decoration: none; white-space: nowrap; }
   .home-link:hover { color: var(--ext); }
+  @media (max-width: 640px) { header { flex-wrap: wrap; } }
   .badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
   .badge-ext { background: rgba(88,166,255,0.15); color: var(--ext); border: 1px solid rgba(88,166,255,0.3); }
   .badge-api { background: rgba(188,140,255,0.15); color: var(--api); border: 1px solid rgba(188,140,255,0.3); }
@@ -170,7 +171,7 @@
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="search-wrap">
-      <input type="search" id="searchInput" placeholder="Search concepts…">
+      <input type="search" id="searchInput" placeholder="Search concepts…" aria-label="Search concepts">
     </div>
 
     <div class="sidebar-section">

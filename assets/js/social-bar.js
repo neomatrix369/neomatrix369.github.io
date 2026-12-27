@@ -84,7 +84,10 @@
     #site-social-bar a:focus-visible {
       color: #1c1915;
       background: rgba(28, 25, 21, 0.06);
-      outline: none;
+    }
+    #site-social-bar a:focus-visible {
+      outline: 2px solid #7a5c2e;
+      outline-offset: -2px;
     }
     #site-social-bar .ssb-icon {
       width: 1em;

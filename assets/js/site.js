@@ -52,8 +52,34 @@ const FALLBACK_PAGES = [
     ],
   },
   {
+    title: "Digital Twins · Reality Check",
+    description: "Robotics hackathon: camera-based policy for a UR12e arm in simulation.",
+    href: "pages/digital-twins-reality-check.html",
+    kind: "static",
+  },
+  {
+    title: "Halo competition",
+    tag: "competition",
+    description: "Post-training entry on White Circle's Halo: results and lessons.",
+    kind: "group",
+    children: [
+      {
+        title: "Project page",
+        description: "What we learned and the self-reported results.",
+        href: "pages/halo-competition.html",
+        kind: "static",
+      },
+      {
+        title: "Post-mortem report",
+        description: "Facts, rubric, gaps, plan for next time.",
+        href: "demos/halo-postmortem/",
+        kind: "interactive",
+      },
+    ],
+  },
+  {
     title: "Projects",
-    description: "11 open source repos & benchmarks — AgentVetter, SIE, rag-params-finder, FalsifyBench, Self-Improving Teams, RagCheck, and more.",
+    description: "13 open source repos & benchmarks — AgentVetter, SIE, rag-params-finder, FalsifyBench, Self-Improving Teams, RagCheck, and more.",
     href: "pages/projects.html",
     kind: "static",
   },
@@ -126,7 +152,7 @@ function renderPageCard(page) {
             onclick="toggleGroup(this, '${id}-children')"
           >Explore ${page.children.length} pages &rsaquo;</button>
         </div>
-        <div class="page-card-nested page-card-nested--collapsed" id="${id}-children" role="list">
+        <div class="page-card-nested page-card-nested--collapsed" id="${id}-children">
           ${page.children.map(renderSubCard).join("")}
         </div>
       </article>

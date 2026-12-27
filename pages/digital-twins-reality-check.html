@@ -54,7 +54,7 @@
       <a class="button" href="https://github.com/lucasucal/reality-check-contestants" rel="noopener">Organisers' pack</a>
     </div>
     <h2>How the policy works</h2>
-    <p>The evaluation gives the policy three camera views, robot state, an instruction and, when provided, goal images. It returns robot movements and gripper commands. The <a href="https://github.com/neomatrix369/digital-twins/blob/main/docs/architecture.md" rel="noopener">architecture notes</a> describe the loop:</p>
+    <p>The evaluation gives the policy three camera views, robot state, an instruction and, when provided, goal images. It returns robot movements and gripper commands. The <a href="https://github.com/neomatrix369/digital-twins/blob/6956e62/docs/architecture.md" rel="noopener">architecture notes</a> describe the loop:</p>
     <ol class="flow" aria-label="Policy workflow">
       <li><strong>1. See</strong> Locate the fixture and parts in camera images.</li>
       <li><strong>2. Plan</strong> Choose a part and destination using rules; Qwen3-VL-8B can help when available.</li>
@@ -63,27 +63,27 @@
     </ol>
     <p>The rule-based planner can run on CPU; the optional model needs its weights and an NVIDIA GPU. An earlier SmolVLA fine-tuning experiment used Modal, but the documented submission entry point is the scripted policy. The team also used Modal to evaluate candidates in simulation.</p>
     <h2>Results over time</h2>
-    <p>These are <strong>team-reported simulation results</strong>, not a physical robot result. The event score is an aggregate; it can exceed 100 on an individual task. The later <a href="https://github.com/neomatrix369/digital-twins/blob/3838204/docs/space/article.md" rel="noopener">run history and evidence notes</a> draw on team presentation and judging records.</p>
-    <div class="table-wrap"><table class="data"><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">Team's description</th></tr></thead><tbody>
+    <p>These are <strong>team-reported simulation results</strong>, not a physical robot result. The event score is an aggregate; it can exceed 100 on an individual task. The later <a href="https://github.com/neomatrix369/digital-twins/blob/3838204/docs/space/article.md" rel="noopener">run history and evidence notes</a> draw on team presentation and judging records. The table shows selected runs, not all of them.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Selected runs, scrollable"><table class="data" aria-label="Selected simulation runs"><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">Team's description</th></tr></thead><tbody>
       <tr><td>#103</td><td>6.88</td><td>SmolVLA experiment</td></tr>
       <tr><td>#142</td><td>26.82</td><td>Hole and pocket skills and goal images</td></tr>
       <tr><td>#179</td><td>54.42</td><td>Wider survey and optional Qwen planner</td></tr>
       <tr><td>#353</td><td>79.11</td><td>Restored a standing-bolt skill</td></tr>
-      <tr><td>#407</td><td>79.40</td><td>Rechecked unplaced parts and nudged bolts off the tray rim</td></tr>
+      <tr><td>#407</td><td>79.40</td><td>Rechecked unplaced parts and nudged bolts off the rim</td></tr>
     </tbody></table></div>
-    <p class="snapshot">At Sun 29 Nov 01:30, the <a href="https://github.com/neomatrix369/digital-twins/blob/main/STATUS.md" rel="noopener">status snapshot</a> reported #179 as best, 14th of 20 at that moment. The later article reports #407 as the best recorded score; it does not establish a final rank.</p>
-    <div class="callout"><strong>Practice is not the leaderboard:</strong> in the team's own hidden-style suite, bore successes improved from 5/16 to 15/16 and pocket successes from 13/16 to 16/16 in one comparison, with no protective stops. These were proxy tasks, not the organisers' hidden tasks. <a href="https://github.com/neomatrix369/digital-twins/blob/main/STATUS.md" rel="noopener">Source: status notes</a>.</div>
+    <p class="snapshot">At Sun 29 Nov 01:30, the <a href="https://github.com/neomatrix369/digital-twins/blob/6956e62/STATUS.md" rel="noopener">status snapshot</a> reported #179 as best, 14th of 20 at that moment. The later article reports #407 as the best recorded score; it does not establish a final rank.</p>
+    <div class="callout"><strong>Practice is not the leaderboard:</strong> in the team's own hidden-style suite, bore successes improved from 5/16 to 15/16 and pocket successes from 13/16 to 16/16 in one comparison, with no protective stops. These were proxy tasks, not the organisers' hidden tasks. <a href="https://github.com/neomatrix369/digital-twins/blob/6956e62/STATUS.md" rel="noopener">Source: status notes</a>.</div>
     <h2>What the team learned</h2>
     <ul>
       <li><strong>Look beyond the total.</strong> A better overall score hid a regression in one hidden task; restoring an earlier skill helped the next run. The actual hidden instructions remained private.</li>
       <li><strong>Test perception and planning separately.</strong> A robot cannot place a part it has not detected. The team's <a href="https://github.com/neomatrix369/digital-twins/blob/3838204/docs/space/article.md" rel="noopener">later analysis</a> separates plan comparisons from whole-policy scores.</li>
       <li><strong>Use practice to catch regressions.</strong> The team's own task packs helped compare changes, but were not the official hidden evaluation.</li>
     </ul>
-    <p>The work was agent-assisted: the <a href="https://github.com/neomatrix369/digital-twins/blob/main/STATUS.md" rel="noopener">team status</a> assigns Emilija and Claude to integration and testing, Devin to skills and twin work, and Codex to detector code. It describes Emilija as responsible for submissions and key decisions.</p>
+    <p>The <a href="https://github.com/neomatrix369/digital-twins/blob/3838204/docs/space/article.md" rel="noopener">project article</a> credits the roles this way: Emilija integrated changes and led the planner and insertion work; Lily cleaned demonstrations and generated simulation data; Mani built the digital twin and carried fixes through the submission loop; Salvina worked on cameras, inverse kinematics and Modal evaluations. The work was agent-assisted, with Cognition’s Devin, OpenAI Codex and Claude Code.</p>
     <h2>Run the simulator</h2>
     <p>The <a href="https://github.com/neomatrix369/digital-twins#run-it" rel="noopener">project README</a> requires Python 3.12 and <a href="https://docs.astral.sh/uv/" rel="noopener">uv</a>. This macOS example runs the public tasks; on Linux use <code>MUJOCO_GL=egl</code> instead.</p>
-    <pre><code>git clone https://github.com/neomatrix369/digital-twins &amp;&amp; cd digital-twins
- git clone https://github.com/lucasucal/reality-check-contestants ../contestant-pack
+    <pre tabindex="0"><code>git clone https://github.com/neomatrix369/digital-twins &amp;&amp; cd digital-twins
+git clone https://github.com/lucasucal/reality-check-contestants ../contestant-pack
 MUJOCO_GL=cgl uv run --no-project --python 3.12 --with numpy --with pillow --with scipy --with opencv-python-headless \
   --with mujoco==4.0.1 python training/scripts/scripted_eval.py --tasks public --seeds 0 --engine-dir ../contestant-pack/engine --out /tmp/rc-run</code></pre>
     <p>See the README for practice tasks, the pinned weights revision and setup details. The <a href="https://github.com/lucasucal/reality-check-contestants" rel="noopener">contestant pack</a> documents the simulator and rules.</p>

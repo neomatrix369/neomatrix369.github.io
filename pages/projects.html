@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Open source projects and live builds by neomatrix369: hackathon entries, benchmarks, RAG and agent tooling.">
   <title>Projects · neomatrix369</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +12,7 @@
   <style>
     .content { max-width: 42rem; }
     .content h1 { margin-top: 0; font-family: var(--font-display); }
-    .project-list { display: grid; gap: 1rem; margin: 1.5rem 0 2rem; padding: 0; list-style: none; }
+    .project-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1.5rem 0 2rem; padding: 0; list-style: none; }
     .project-list li {
       padding: 1rem 1.125rem;
       border: 1px solid var(--border-subtle);
@@ -21,7 +22,7 @@
     .project-list h2 { margin: 0 0 0.35rem; font-size: 1.05rem; }
     .project-list p { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; }
     .project-list .story-bits { margin: 0.35rem 0 0.75rem; }
-    .project-list a.repo { font-family: var(--font-mono); font-size: 0.8125rem; }
+    .project-list a.repo { font-family: var(--font-mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
     .project-list .deps {
       margin: 0.85rem 0 0;
       padding: 0.75rem 0.85rem;
@@ -47,7 +48,7 @@
       neomatrix369
       <small>github.io</small>
     </a>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Main navigation">
       <a href="../">Home</a>
       <a href="https://github.com/neomatrix369" rel="noopener">GitHub</a>
     </nav>
@@ -89,7 +90,7 @@
       </li>
       <li>
         <h2>UK Charity Doc Extract</h2>
-        <p>122 scored runs. The best models reach about 0.95 F1, and the leaderboard shows the failures too.</p>
+        <p>209 scored runs. The best models reach about 0.95 F1, and the leaderboard shows the failures too.</p>
         <p><a class="repo" href="https://github.com/neomatrix369/playgroup_202602_docextract">github.com/neomatrix369/playgroup_202602_docextract</a></p>
         <p>
           <a class="button" href="playgroup-202602-docextract.html">Project page</a>
@@ -144,7 +145,7 @@
       </li>
       <li id="rag-params-finder">
         <h2>rag-params-finder</h2>
-        <p>Systematic RAG parameter sweep across vector databases, embedding models, chunking strategies, and retrieval configurations before you commit to an architecture (19★).</p>
+        <p>Systematic RAG parameter sweep across vector databases, embedding models, chunking strategies, and retrieval configurations before you commit to an architecture (22★).</p>
         <p><a class="repo" href="https://github.com/neomatrix369/rag-params-finder" rel="noopener">github.com/neomatrix369/rag-params-finder</a></p>
         <p class="card-actions">
           <a class="button button--primary" href="https://github.com/neomatrix369/rag-params-finder" rel="noopener">Open repository</a>

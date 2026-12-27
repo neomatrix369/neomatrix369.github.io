@@ -54,7 +54,7 @@
       neomatrix369
       <small>github.io</small>
     </a>
-    <nav class="site-nav">
+    <nav class="site-nav" aria-label="Main navigation">
       <a href="../">Home</a>
       <a href="projects.html">Projects</a>
       <a href="https://github.com/neomatrix369/playgroup_202602_docextract" rel="noopener">GitHub repo</a>
@@ -68,7 +68,7 @@
       <div><dt>Why</dt><dd>A playgroup needed a fair comparison of models on the same real charity PDFs, with the same fields and the same score.</dd></div>
       <div><dt>Problem</dt><dd>UK charity annual reports are PDFs. Eight financial fields have to come out correctly, and models differ in accuracy, failed runs, time, and cost.</dd></div>
       <div><dt>Built</dt><dd>A scored extractor across <a href="https://openrouter.ai/" rel="noopener">OpenRouter</a>, the <a href="https://docs.doubleword.ai/batches/getting-started-with-batched-api" rel="noopener">Doubleword Batch API</a>, and <a href="https://docs.go.v7labs.com/" rel="noopener">V7 Go</a>, plus a public playground of every run.</dd></div>
-      <div><dt>Result</dt><dd>122 scored runs. The best models reach about 0.95 F1. Provider averages and failures are on the leaderboard below.</dd></div>
+      <div><dt>Result</dt><dd>209 scored runs. The best models reach about 0.95 F1. Provider averages and failures are on the leaderboard below.</dd></div>
     </dl>
 
     <div class="meta-row">
@@ -101,10 +101,10 @@
     <p>
       Provider aggregates match <code>python score.py</code> over every <code>data/*_dev_extracted__*.tsv</code> file on
       <strong>2026-12-21</strong>: <strong>209</strong> scored runs
-      (46 OpenRouter, 50 Doubleword, 33 V7 Go). Registries: 39 OpenRouter keys, 36 Doubleword models, 32 V7 keys.
+      (50 Doubleword, 46 OpenRouter, 34 Google, 33 V7 Go, 23 Nebius, 21 Fireworks, 2 Cerebras). The table below compares Doubleword, OpenRouter and V7 Go. Registries: 39 OpenRouter keys, 36 Doubleword models, 32 V7 keys.
     </p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Provider summary, scrollable">
       <table class="data" aria-label="Provider summary">
         <thead>
           <tr>
@@ -162,15 +162,15 @@
     </div>
 
     <p>
-      Doubleword’s average F1 among active models (0.827) edges OpenRouter (0.788), and Doubleword retains the highest
-      single-model F1 (<code>dw-deepseek-v4-pro-0813</code>, 0.947). <code>gemini-3-pro</code> ranks 2nd at 0.946;
-      new entry <code>dw-deepseek-v4.1-flash</code> joins at rank 10 (F1 0.941, $0.032/run — highly cost-efficient).
+      Doubleword’s average F1 among active models (0.843) edges OpenRouter (0.788). Its best single model is
+      <code>dw-muse-spark-open</code> (0.948); the top score across all providers is
+      <code>nebius-zai-org__GLM-5.2</code> (0.952).
       V7 averages <strong>0.833</strong> F1 with no failed runs in this snapshot. V7 cost stays at zero until
       <code>price_in</code> / <code>price_out</code> are set in <code>config_models_v7.py</code>.
     </p>
 
     <h2>Top 5 models by F1</h2>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Top models, scrollable">
       <table class="data" aria-label="Top models">
         <thead>
           <tr>
@@ -195,8 +195,8 @@
 
     <h2>Takeaways</h2>
     <ul>
-      <li><strong>Doubleword holds 2 of the global top 10.</strong> Retains the global leader (<code>dw-muse-spark-open</code>, 0.948). <code>dw-deepseek-v4-pro-0813</code> is rank 10 at F1 0.947.</li>
-      <li><strong>48 of 50 Doubleword models</strong> produced usable results (F1 range 0.843–0.948 for standard text LLMs).</li>
+      <li><strong>Doubleword holds 2 of the global top 10.</strong> <code>dw-muse-spark-open</code> is rank 4 (F1 0.948) and <code>dw-deepseek-v4-pro-0813</code> is rank 10 (F1 0.947).</li>
+      <li><strong>48 of 50 Doubleword models</strong> produced a non-zero score.</li>
       <li><strong>Free-tier models universally failed</strong> — the zero-score runs are free-tier or had context/format issues.</li>
       <li><strong>Precision is consistently high</strong> (0.96–0.97); recall differentiates leaders.</li>
       <li><strong>Hardest fields:</strong> <code>income_annually_in_british_pounds</code> and <code>spending_annually_in_british_pounds</code>.</li>
@@ -221,9 +221,9 @@
     <h2>Playground version history</h2>
     <p>
       Each row is a frozen copy of <code>which-models-extracted-playground.html</code> from git, named with its commit time in UTC.
-      Use this to see how the benchmark grew from 40 OpenRouter-only models (Feb 2026) to 122 scored runs across three providers (Sep 2026).
+      Use this to see how the benchmark grew from 40 OpenRouter-only models (Feb 2026) to 209 scored runs across seven providers (Dec 2026).
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Playground snapshots, scrollable">
       <table class="data" aria-label="Playground snapshots">
         <thead>
           <tr>
@@ -272,7 +272,7 @@
 
     <h2>Workflow (local)</h2>
     <p>Step-by-step video guide for Doubleword batch runs: <a href="../demos/playgroup-202602-docextract/extractor-all-doubleword.html">extractor.py --all-doubleword</a>.</p>
-    <pre class="code-block"><code># Smoke test
+    <pre class="code-block" tabindex="0"><code># Smoke test
 python llm_openrouter.py
 
 # Extract (auto-detects OpenRouter / Doubleword / V7 from registries)

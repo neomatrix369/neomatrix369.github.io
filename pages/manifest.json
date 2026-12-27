@@ -51,7 +51,7 @@
     },
     {
       "title": "UK Charity Doc Extract",
-      "description": "Multi-model PDF extraction benchmark — 209 scored runs across OpenRouter, Doubleword, and V7 Go.",
+      "description": "Multi-model PDF extraction benchmark — 209 scored runs across seven providers, including OpenRouter, Doubleword, and V7 Go.",
       "kind": "group",
       "children": [
         {
@@ -76,19 +76,13 @@
     },
     {
       "title": "Digital Twins · Reality Check",
-      "description": "Robotics hackathon: camera-based policy for a UR12e arm in simulation.",
-      "kind": "group",
-      "children": [
-        {
-          "title": "Project page",
-          "description": "Architecture, results over time, lessons, and how to run it.",
-          "href": "pages/digital-twins-reality-check.html",
-          "kind": "static"
-        }
-      ]
+      "description": "Robotics hackathon: camera-based policy for a UR12e arm in simulation. Architecture, results, lessons, and how to run it.",
+      "href": "pages/digital-twins-reality-check.html",
+      "kind": "static"
     },
     {
       "title": "Halo competition",
+      "tag": "competition",
       "description": "Post-training entry on White Circle's Halo: results, lessons, and a reusable playbook.",
       "kind": "group",
       "children": [
