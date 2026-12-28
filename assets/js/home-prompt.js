@@ -9,11 +9,11 @@
   }
 
   const PROMPTS = {
-    extract: {
-      text: "Charity doc-extract playground — 209 scored runs and heatmaps",
-      href: "demos/playgroup-202602-docextract/",
-      hint: "Latest snapshot plus historic versions",
-      tabId: "tab-extract",
+    halo: {
+      text: "Halo post-training competition — lessons and post-mortem",
+      href: "pages/halo-competition.html",
+      hint: "Ministral-3-8B LoRA entry; did not place",
+      tabId: "tab-halo",
     },
     laguna: {
       text: "py-bug-trace sweep explorer — Laguna-XS.2 ranked 12 of 29",
@@ -21,11 +21,23 @@
       hint: "Heatmap and Pareto view",
       tabId: "tab-laguna",
     },
+    digitaltwins: {
+      text: "Digital Twins — Reality Check robotics hackathon entry",
+      href: "pages/digital-twins-reality-check.html",
+      hint: "UR12e arm in simulation; self-reported score",
+      tabId: "tab-digitaltwins",
+    },
     agentvetter: {
       text: "AgentVetter dashboard — security and quality scanning prototype",
       href: "demos/agentvetter-dashboard/",
       hint: "Interactive FolderGate-style panels",
       tabId: "tab-agentvetter",
+    },
+    extract: {
+      text: "Charity doc-extract playground — 209 scored runs and heatmaps",
+      href: "demos/playgroup-202602-docextract/",
+      hint: "Latest snapshot plus historic versions",
+      tabId: "tab-extract",
     },
     github: {
       text: "awesome-ai-ml-dl — curated AI and ML resources on GitHub",
@@ -136,5 +148,5 @@
     });
   });
 
-  activate("extract", false);
+  activate("halo", false);
 })();
