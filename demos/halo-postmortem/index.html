@@ -86,7 +86,7 @@ ol.steps li::before{content:counter(st,decimal-leading-zero);position:absolute;l
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
 .card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.card h4{margin:0;font-size:1.02rem}
+.card h3{margin:0;font-size:1.02rem}
 .rank{font-family:var(--mono);font-size:.72rem;color:var(--ink-soft)}
 .badge{font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;padding:3px 10px;border-radius:999px;border:1px solid}
 .badge.high{color:var(--bad);border-color:var(--bad);background:var(--bad-t)}
@@ -202,7 +202,7 @@ a.src{color:var(--focus);word-break:break-all;text-underline-offset:2px}
 .lcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
 .lcard:hover{border-color:var(--accent)}
 .lcard .ln{font-family:var(--mono);font-size:.68rem;color:var(--accent)}
-.lcard h4{margin:4px 0;font-size:.98rem}
+.lcard h3{margin:4px 0;font-size:.98rem}
 .lcard .lo{font-size:.84rem;color:var(--ink-soft)}
 .xp-panel{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:.85rem}
 .lcard[aria-expanded="false"] .xp-panel{display:none}
@@ -253,7 +253,7 @@ a.src{color:var(--focus);word-break:break-all;text-underline-offset:2px}
 .sp-legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .mboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .mcol{background:var(--paper-2);border-radius:14px;padding:12px}
-.mcol h4{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin:0 0 10px}
+.mcol h3{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin:0 0 10px}
 .mitem{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;font:inherit;font-size:.83rem;cursor:pointer;color:var(--ink)}
 .mitem .mn{font-size:.76rem;color:var(--ink-soft);margin-top:6px}
 .mitem[aria-expanded="false"] .mn{display:none}
@@ -2876,7 +2876,7 @@ function renderPM(main){
   // Overview
   const ov=sec("overview","Overview");
   if(DATA.competition){const c=DATA.competition;
-    ov.append(el("div","card",`<div class="top"><h4>${E(c.name)}</h4></div><div class="crit">${E(c.dates)}</div><div class="ev">${E(c.rule)}</div>`+
+    ov.append(el("div","card",`<div class="top"><h3>${E(c.name)}</h3></div><div class="crit">${E(c.dates)}</div><div class="ev">${E(c.rule)}</div>`+
       (c.prizes?`<div class="kv"><b>Prizes</b><ul style="margin:4px 0;padding-left:18px">${c.prizes.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"")+
       (c.tracks?`<div class="kv"><b>Tracks</b><ul style="margin:4px 0;padding-left:18px">${c.tracks.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:"")))}
   const g=el("div","grid");(DATA.facts||[]).forEach(f=>g.append(el("div","fact reveal",`<div class="l">${E(f.label)}</div><div class="v">${E(f.value)}</div><div class="s">${E(f.source)}</div>`)));ov.append(g);
@@ -2904,7 +2904,7 @@ function renderPM(main){
   gs.append(gc);const gl=el("div");gs.append(gl);
   const gf={conf:"all",type:"all"};
   const drawGaps=()=>{gl.innerHTML="";(DATA.gaps||[]).filter(x=>(gf.conf==="all"||x.confidence===gf.conf)&&(gf.type==="all"||x.type===gf.type)).forEach(x=>{
-    gl.append(el("div","card reveal",`<div class="top"><h4>${E(x.title)}</h4><span><span class="rank">#${x.rank}</span> <span class="badge ${E(x.confidence)}">${E(x.confidence)}</span> <span class="badge kind">${E(x.type)}</span></span></div><div class="crit">${E(x.criterion)}</div><div class="ev">${E(x.evidence)}</div><div class="note">${E(x.confidenceNote)}</div><div class="lesson">${E(x.lesson)}</div>`))});
+    gl.append(el("div","card reveal",`<div class="top"><h3>${E(x.title)}</h3><span><span class="rank">#${x.rank}</span> <span class="badge ${E(x.confidence)}">${E(x.confidence)}</span> <span class="badge kind">${E(x.type)}</span></span></div><div class="crit">${E(x.criterion)}</div><div class="ev">${E(x.evidence)}</div><div class="note">${E(x.confidenceNote)}</div><div class="lesson">${E(x.lesson)}</div>`))});
     if(!gl.children.length)gl.append(el("p","","No gaps match the filters."))};
   gc.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{gf[b.dataset.f]=b.dataset.v;gc.querySelectorAll(`.chip[data-f="${b.dataset.f}"]`).forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));drawGaps()});
   drawGaps();
@@ -2936,7 +2936,7 @@ function renderPM(main){
   const tf={en:"all",fit:"all",kind:"all"};let sorted=false;
   const drawTracks=()=>{let items=(DATA.trackGuidance.items||[]).filter(x=>(tf.en==="all"||(tf.en==="yes")===!!x.entered)&&(tf.fit==="all"||x.fit===tf.fit)&&(tf.kind==="all"||x.kind===tf.kind));
     if(sorted)items=[...items].sort((a,b)=>(FIT[b.fit]||0)-(FIT[a.fit]||0));
-    tl.innerHTML="";items.forEach(x=>tl.append(el("div","card reveal",`<div class="top"><h4>${E(x.track)}</h4><span><span class="badge kind">${E(x.partner)} · ${E(x.kind)}</span> <span class="badge ${x.entered?"entered":"notentered"}">${x.entered?"entered":"not entered"}</span> <span class="badge ${E(x.fit)}">fit: ${E(x.fit)}</span></span></div>
+    tl.innerHTML="";items.forEach(x=>tl.append(el("div","card reveal",`<div class="top"><h3>${E(x.track)}</h3><span><span class="badge kind">${E(x.partner)} · ${E(x.kind)}</span> <span class="badge ${x.entered?"entered":"notentered"}">${x.entered?"entered":"not entered"}</span> <span class="badge ${E(x.fit)}">fit: ${E(x.fit)}</span></span></div>
     <div class="kv"><b>What they reward</b>${E(x.whatTheyReward)}</div><div class="kv"><b>What you did</b>${E(x.whatYouDid)}</div>
     <div class="kv"><b>To align</b><ul style="margin:4px 0;padding-left:18px">${(x.aligned||[]).map(a=>`<li>${E(a)}</li>`).join("")}</ul></div>
     <div class="kv"><b>Traction</b>${E(x.traction)}</div>`)));
@@ -3045,7 +3045,7 @@ function renderPB(main){
   const selVar=store.get("variant","All");
   const vs=sec("pb-variants","Variants");
   if(P.variants){const vg=el("div","grid");
-    P.variants.forEach(v=>vg.append(el("div","card",`<div class="top"><h4>${E(v.id)} — ${E(v.name)}</h4></div><div class="ev">${E(v.summary)}</div>
+    P.variants.forEach(v=>vg.append(el("div","card",`<div class="top"><h3>${E(v.id)} — ${E(v.name)}</h3></div><div class="ev">${E(v.summary)}</div>
       <div class="kv"><b>Tracks</b>${chips(v.tracks)}</div><div class="kv"><b>Cost</b>${E(v.cost)}</div><div class="kv"><b>Risk</b>${E(v.risk)}</div><div class="kv"><b>Pick</b>${E(v.pick)}</div>`)));
     vs.append(vg);
     const ids=P.variants.map(v=>v.id),trkU=[...new Set(P.variants.flatMap(v=>v.tracks||[]))];
@@ -3085,7 +3085,7 @@ function renderPB(main){
     const useSet=new Set(P.pipeline?P.pipeline.filter(st=>selVar==="All"||st.variants.includes(selVar)).flatMap(st=>st.platforms||[]):[]);
     const flt={k:"all",f:"all"};
     const drawRes=()=>{rl.innerHTML="";P.resources.filter(r=>(flt.k==="all"||r.kind===flt.k)&&(flt.f==="all"||r.fit===flt.f)).forEach(r=>{
-      rl.append(el("div","card"+(useSet.has(r.name)?" hl-card":""),`<div class="top"><h4>${E(r.name)}</h4><span><span class="badge kind">${E(r.kind)}</span> <span class="badge ${E(r.fit)}">fit: ${E(r.fit)}</span> ${r.mapping==="inferred"?'<span class="tag-inferred">inferred</span>':""}</span></div>
+      rl.append(el("div","card"+(useSet.has(r.name)?" hl-card":""),`<div class="top"><h3>${E(r.name)}</h3><span><span class="badge kind">${E(r.kind)}</span> <span class="badge ${E(r.fit)}">fit: ${E(r.fit)}</span> ${r.mapping==="inferred"?'<span class="tag-inferred">inferred</span>':""}</span></div>
         ${useSet.has(r.name)?'<div class="crit">in selected variant</div>':""}
         <div class="kv"><b>Credit</b>${E(r.credit)}</div><div class="kv"><b>Gives</b>${E(r.gives)}</div><div class="kv"><b>Fit for us</b>${E(r.fitForUs)}</div>
         <div class="kv"><b>Hook</b><span style="font-family:var(--mono);font-size:.78rem">${E(r.halo)}</span></div><div class="kv"><b>Track</b>${E(r.track)}</div>`))});
@@ -3129,7 +3129,7 @@ const BLOCKS={
    const updProg=()=>{let n=0;while(n<stages.length&&done[n])n++;prog.style.width=stages.length>1?(n/(stages.length-1)*100)+"%":"0"};
    const drawPanel=()=>{if(PRINTALL){panel.innerHTML=stages.map((st,i)=>`<div class="kv"><b>${E(st.name)} — ${E(st.goal)}${done[i]?" ✓":""}</b>${E(st.deliverable)}<br><span class="note">Exit: ${E(st.exit)} · Effort: ${E(st.effort)}</span><ul style="margin:4px 0;padding-left:18px">${(st.items||[]).map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`).join("");return}
      const st=stages[sel];
-     panel.innerHTML=`<div class="top"><h4>${E(st.name)} — ${E(st.goal)}</h4><span class="badge kind">${E(st.effort)}</span></div>
+     panel.innerHTML=`<div class="top"><h3>${E(st.name)} — ${E(st.goal)}</h3><span class="badge kind">${E(st.effort)}</span></div>
        <div class="kv"><b>Deliverable</b>${E(st.deliverable)}</div><div class="kv"><b>Exit test</b>${E(st.exit)}</div>
        ${st.items?`<div class="kv"><b>Items</b><ul style="margin:4px 0;padding-left:18px">${st.items.map(x=>`<li>${E(x)}</li>`).join("")}</ul></div>`:""}`;
      const lb=el("label",""),cb=el("input");cb.type="checkbox";cb.checked=!!done[sel];
@@ -3148,7 +3148,7 @@ const BLOCKS={
    const cards=[];
    tog.onclick=()=>{const open=cards[0]&&cards[0].getAttribute("aria-expanded")!=="true";cards.forEach(c=>c.setAttribute("aria-expanded",open?"true":"false"));tog.textContent=open?"Collapse all":"Expand all"};
    (b.items||[]).forEach((it,i)=>{const c=el("button","lcard");c.type="button";c.setAttribute("aria-expanded",PRINTALL?"true":"false");
-     c.innerHTML=`<span class="ln">${String(i+1).padStart(2,"0")}</span><h4>${E(it.headline)}</h4><div class="lo">${E(it.oneLiner)}</div>
+     c.innerHTML=`<span class="ln">${String(i+1).padStart(2,"0")}</span><h3>${E(it.headline)}</h3><div class="lo">${E(it.oneLiner)}</div>
        <div class="xp-panel"><div class="lw"><b>Why — evidence</b>${E(it.why||"")}</div><div class="lw"><b>Do next</b>${E(it.doNext||"")}</div>${it.link?`<button type="button" class="gdeeper">${E(it.link.label||"Go deeper")} →</button>`:""}</div>`;
      c.onclick=e=>{if(e.target.classList.contains("gdeeper")){goDeeper(it.link.tab,it.link.section);return}c.setAttribute("aria-expanded",c.getAttribute("aria-expanded")!=="true"?"true":"false")};
      c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c)c.click()};
@@ -3223,7 +3223,7 @@ const BLOCKS={
    if(!items.length&&b.empty){s.append(el("div","mempty",E(b.empty)));return}
    const bd=el("div","mboard");
    cols.forEach(([k,lab])=>{const its=items.filter(x=>x.priority===k);
-     const col=el("div","mcol");col.append(el("h4","",`${E(lab)} (${its.length})`));
+     const col=el("div","mcol");col.append(el("h3","",`${E(lab)} (${its.length})`));
      its.forEach(it=>{const c=el("button","mitem");c.type="button";c.setAttribute("aria-expanded","false");
        c.innerHTML=`${E(it.label)}<div class="mn">${E(it.note||"")}</div>`;
        c.onclick=()=>c.setAttribute("aria-expanded",c.getAttribute("aria-expanded")!=="true"?"true":"false");col.append(c)});
