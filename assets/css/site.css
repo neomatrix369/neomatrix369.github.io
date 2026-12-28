@@ -9,6 +9,7 @@
   --text-muted: #645d53;
   --cta: #c4a574;
   --cta-ink: #7a5c2e;
+  --cta-ink-hover: #6b4f24;
   --signal: #00d9ff;
   --signal-ink: #0b6078;
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
@@ -44,7 +45,7 @@ a {
 }
 
 a:hover {
-  color: #6b4f24;
+  color: var(--cta-ink-hover);
 }
 
 .site-header,
@@ -1065,3 +1066,19 @@ body.site-home > .site-header {
 }
   
 .story-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.25rem 0 0.75rem; }
+
+.story-result { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--text-primary, inherit); font-weight: 500; }
+.story-more { margin-top: 0.25rem; }
+.story-more > summary { cursor: pointer; font-size: 0.875rem; color: var(--text-secondary); padding: 0.25rem 0; }
+.story-more > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.story-more[open] > summary { margin-bottom: 0.5rem; }
+
+.hero-summary { max-width: 44rem; margin: -0.5rem 0 1.25rem; color: var(--text-muted); font-size: 0.9375rem; }
+.story-card--lead { border-top: 3px solid var(--cta); }
+.story-card--lead h3 { font-size: 1.35rem; }
+.story-card--lead .story-result { font-size: 1.0625rem; }
+.story-more > summary { padding-block: 0.7rem; }
+a:focus-visible, button:focus-visible, summary:focus-visible, .prompt-tabs__tab:focus-visible { outline: 2px solid var(--cta-ink); outline-offset: 2px; border-radius: 4px; }
+
+.story-bits--why { margin: 0; }
+.story-label { display: block; margin-bottom: 0.15rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }

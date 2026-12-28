@@ -9,26 +9,44 @@
   }
 
   const PROMPTS = {
-    extract: {
-      text: "Charity doc-extract playground — 209 scored runs and heatmaps",
-      href: "demos/playgroup-202602-docextract/",
-      hint: "Latest snapshot plus historic versions",
-      tabId: "tab-extract",
+    halo: {
+      text: "Halo post-training competition: lessons and post-mortem",
+      href: "pages/halo-competition.html",
+      hint: "Ministral-3-8B LoRA entry; did not place. Results self-reported",
+      tabId: "tab-halo",
     },
     laguna: {
-      text: "py-bug-trace sweep explorer — Laguna-XS.2 ranked 12 of 29",
+      text: "py-bug-trace sweep explorer: Laguna-XS.2 12th of 29 models",
       href: "demos/laguna-py-bug-trace/?view=explorer.html",
-      hint: "Heatmap and Pareto view",
+      hint: "2nd on the hardest level. Heatmap and Pareto view",
       tabId: "tab-laguna",
     },
+    digitaltwins: {
+      text: "Digital Twins: Reality Check robotics hackathon entry",
+      href: "pages/digital-twins-reality-check.html",
+      hint: "Best simulation score 79.40, team-reported. No final rank claimed",
+      tabId: "tab-digitaltwins",
+    },
     agentvetter: {
-      text: "AgentVetter dashboard — security and quality scanning prototype",
+      text: "AgentVetter dashboard: scan and block for Claude Code",
       href: "demos/agentvetter-dashboard/",
-      hint: "Interactive FolderGate-style panels",
+      hint: "Built at the Frontline hackathon in London",
       tabId: "tab-agentvetter",
     },
+    extract: {
+      text: "Charity doc-extract playground: 209 scored runs",
+      href: "demos/playgroup-202602-docextract/",
+      hint: "Best models about 0.95 F1. Latest snapshot plus history",
+      tabId: "tab-extract",
+    },
+    hubs: {
+      text: "Learning hubs: Superlinked SIE, Doubleword, Modal and AgentVetter security",
+      href: "demos/superlinked-sie-learning-hub/",
+      hint: "Dated, version-pinned docs reads with cost calculators",
+      tabId: "tab-hubs",
+    },
     github: {
-      text: "awesome-ai-ml-dl — curated AI and ML resources on GitHub",
+      text: "awesome-ai-ml-dl: curated AI and ML resources on GitHub",
       href: "https://github.com/neomatrix369/awesome-ai-ml-dl",
       hint: "Also RagCheck, awesome-graal, and more",
       tabId: "tab-github",
@@ -136,5 +154,5 @@
     });
   });
 
-  activate("extract", false);
+  activate("halo", false);
 })();
