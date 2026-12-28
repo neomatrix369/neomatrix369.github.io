@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="UK charity document extraction benchmark across OpenRouter, Doubleword, and V7 Go — playgroup Feb 2026.">
+  <meta name="description" content="UK charity document extraction benchmark across OpenRouter, Doubleword, and V7 Go: playgroup Feb 2026.">
   <title>UK Charity Doc Extract · playgroup_202602_docextract</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +63,7 @@
 
   <main class="site-main content">
     <p><span class="tag">benchmark</span> <span class="tag tag--interactive">playgroup</span></p>
-    <h1>UK Charity Document Extraction — Multi-Model Benchmark</h1>
+    <h1>UK Charity Document Extraction: Multi-Model Benchmark</h1>
     <dl class="story-bits">
       <div><dt>Why</dt><dd>A playgroup needed a fair comparison of models on the same real charity PDFs, with the same fields and the same score.</dd></div>
       <div><dt>Problem</dt><dd>UK charity annual reports are PDFs. Eight financial fields have to come out correctly, and models differ in accuracy, failed runs, time, and cost.</dd></div>
@@ -77,7 +77,7 @@
       <span class="tag">fields: 8</span>
     </div>
 
-    <p>An interactive hub for the Doubleword platform — the tiers and what they cost, the 36-model catalogue with a cost calculator, prompt caching, batch and Autobatcher, and an audit of where the docs disagree with themselves.</p>
+    <p>An interactive hub for the Doubleword platform: the tiers and what they cost, the 36-model catalogue with a cost calculator, prompt caching, batch and Autobatcher, and an audit of where the docs disagree with themselves.</p>
 
     <div class="cta-row">
       <a class="button button--primary" href="../demos/doubleword-learning-hub/">Open the Doubleword learning hub</a>
@@ -91,10 +91,10 @@
 
     <h2>Who is this for?</h2>
     <ul>
-      <li><strong>Playgroup attendees</strong> — start with <a href="https://github.com/neomatrix369/playgroup_202602_docextract/blob/main/QUICKSTART.md" rel="noopener">QUICKSTART.md</a>, then run extraction and scoring locally.</li>
-      <li><strong>Curious explorers</strong> — read the key findings below and open the <a href="../demos/playgroup-202602-docextract/latest/">latest playground</a> or <a href="../demos/playgroup-202602-docextract/">browse all snapshots</a> (no code required).</li>
-      <li><strong>Contributors</strong> — see the <a href="https://github.com/neomatrix369/playgroup_202602_docextract#whats-in-this-repo" rel="noopener">repo file map</a> for scripts, registries, and workflow.</li>
-      <li><strong>Doubleword / V7 teams</strong> — provider tables and timing notes mirror <code>python score.py</code> output in the repo README.</li>
+      <li><strong>Playgroup attendees</strong>: start with <a href="https://github.com/neomatrix369/playgroup_202602_docextract/blob/main/QUICKSTART.md" rel="noopener">QUICKSTART.md</a>, then run extraction and scoring locally.</li>
+      <li><strong>Curious explorers</strong>: read the key findings below and open the <a href="../demos/playgroup-202602-docextract/latest/">latest playground</a> or <a href="../demos/playgroup-202602-docextract/">browse all snapshots</a> (no code required).</li>
+      <li><strong>Contributors</strong>: see the <a href="https://github.com/neomatrix369/playgroup_202602_docextract#whats-in-this-repo" rel="noopener">repo file map</a> for scripts, registries, and workflow.</li>
+      <li><strong>Doubleword / V7 teams</strong>: provider tables and timing notes mirror <code>python score.py</code> output in the repo README.</li>
     </ul>
 
     <h2>Key findings</h2>
@@ -197,7 +197,7 @@
     <ul>
       <li><strong>Doubleword holds 2 of the global top 10.</strong> <code>dw-muse-spark-open</code> is rank 4 (F1 0.948) and <code>dw-deepseek-v4-pro-0813</code> is rank 10 (F1 0.947).</li>
       <li><strong>48 of 50 Doubleword models</strong> produced a non-zero score.</li>
-      <li><strong>Free-tier models universally failed</strong> — the zero-score runs are free-tier or had context/format issues.</li>
+      <li><strong>Free-tier models universally failed</strong>: the zero-score runs are free-tier or had context/format issues.</li>
       <li><strong>Precision is consistently high</strong> (0.96–0.97); recall differentiates leaders.</li>
       <li><strong>Hardest fields:</strong> <code>income_annually_in_british_pounds</code> and <code>spending_annually_in_british_pounds</code>.</li>
     </ul>
@@ -211,7 +211,7 @@
     <div class="callout">
       <strong>Two scoring views:</strong> Rankings and Provider Analysis use semantic <strong>F1</strong> from
       <code>score.py</code>; heatmaps and error tabs use <strong>exact-match</strong> vs expected TSV. F1 can exceed
-      exact-match when values are close but not identical — that is expected.
+      exact-match when values are close but not identical: that is expected.
     </div>
     <p>
       <a class="button button--primary" href="../demos/playgroup-202602-docextract/latest/">Open latest playground</a>
@@ -235,7 +235,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="latest-row"><td class="num">2026-12-21T1419Z</td><td class="num">209</td><td class="num">209</td><td>Latest — 209 scored runs</td><td><a href="../demos/playgroup-202602-docextract/2026-12-21T1419Z-which-models-extracted-playground.html">Open</a></td></tr>
+          <tr class="latest-row"><td class="num">2026-12-21T1419Z</td><td class="num">209</td><td class="num">209</td><td>Latest: 209 scored runs</td><td><a href="../demos/playgroup-202602-docextract/2026-12-21T1419Z-which-models-extracted-playground.html">Open</a></td></tr>
           <tr><td class="num">2026-09-11T0000Z</td><td class="num">121</td><td class="num">121</td><td>DW/OR catalog prices &amp; cost backfill</td><td><a href="../demos/playgroup-202602-docextract/2026-09-11T0000Z-which-models-extracted-playground.html">Open</a></td></tr>
           <tr><td class="num">2026-09-10T2232Z</td><td class="num">121</td><td class="num">121</td><td>OpenRouter Gemini, Kimi, GLM results</td><td><a href="../demos/playgroup-202602-docextract/2026-09-10T2232Z-which-models-extracted-playground.html">Open</a></td></tr>
           <tr><td class="num">2026-09-09T2357Z</td><td class="num">115</td><td class="num">115</td><td>Four new Doubleword model results</td><td><a href="../demos/playgroup-202602-docextract/2026-09-09T2357Z-which-models-extracted-playground.html">Open</a></td></tr>
@@ -257,7 +257,7 @@
     <p>
       Small export from the <a href="https://github.com/applicaai/kleister-charity" rel="noopener">Kleister Charity dataset</a>
       (<code>dev-0</code>): <strong>11 UK charity financial PDFs</strong> (up to 200 pages each) with pre-extracted OCR text.
-      Data is UK open data — see <a href="https://github.com/applicaai/kleister-charity/issues/2" rel="noopener">Kleister license</a>.
+      Data is UK open data: see <a href="https://github.com/applicaai/kleister-charity/issues/2" rel="noopener">Kleister license</a>.
     </p>
     <div class="field-grid" aria-label="Extracted fields">
       <span>charity_number</span>
@@ -286,12 +286,12 @@ python playground.py</code></pre>
 
     <h2>Repo essentials</h2>
     <ul>
-      <li><code>extractor.py</code> — unified runner with checkpoint/resume for async backends</li>
-      <li><code>score.py</code> — F1 / precision / recall leaderboard</li>
-      <li><code>playground.py</code> — generates <code>which-models-extracted-playground.html</code></li>
-      <li><code>config_models_*.py</code> — OpenRouter, Doubleword, and V7 model registries</li>
-      <li><code>data/extraction_stats.csv</code> — per-run stats (time, cost, field hits)</li>
-      <li><code>docs/v7-go.md</code> — focused V7 Go setup guide</li>
+      <li><code>extractor.py</code>: unified runner with checkpoint/resume for async backends</li>
+      <li><code>score.py</code>: F1 / precision / recall leaderboard</li>
+      <li><code>playground.py</code>: generates <code>which-models-extracted-playground.html</code></li>
+      <li><code>config_models_*.py</code>: OpenRouter, Doubleword, and V7 model registries</li>
+      <li><code>data/extraction_stats.csv</code>: per-run stats (time, cost, field hits)</li>
+      <li><code>docs/v7-go.md</code>: focused V7 Go setup guide</li>
     </ul>
 
     <div class="cta-row">

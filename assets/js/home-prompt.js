@@ -39,6 +39,12 @@
       hint: "Best models about 0.95 F1. Latest snapshot plus history",
       tabId: "tab-extract",
     },
+    hubs: {
+      text: "Learning hubs: Superlinked SIE, Doubleword, Modal and AgentVetter security",
+      href: "demos/superlinked-sie-learning-hub/",
+      hint: "Dated, version-pinned docs reads with cost calculators",
+      tabId: "tab-hubs",
+    },
     github: {
       text: "awesome-ai-ml-dl: curated AI and ML resources on GitHub",
       href: "https://github.com/neomatrix369/awesome-ai-ml-dl",

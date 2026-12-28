@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="mani · neomatrix369 — why each public build started, the problem it takes on, what was put in place, and the result. Live benchmarks, explorers, and systems.">
+  <meta name="description" content="mani · neomatrix369: why each public build started, the problem it takes on, what was put in place, and the result. Live benchmarks, explorers, and systems.">
   <title>mani · neomatrix369</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
       <small>github.io</small>
     </a>
     <nav class="site-nav" aria-label="Primary">
-      <a href="#stories">Why</a>
+      <a href="#stories">Featured</a>
       <a href="#spotlight">Wins</a>
       <a href="#hubs">Learn</a>
       <a href="#pages">Builds</a>
@@ -35,6 +35,7 @@
       <p class="hero-lead">
         Lead AI engineer rooted in software and backend systems.
       </p>
+      <p class="hero-summary">Five builds, each with its result and a primary link: Halo, py-bug-trace, Digital Twins, AgentVetter and doc extract.</p>
 
       <div class="prompt-stage" data-prompt-stage>
         <div class="prompt-tabs" role="tablist" aria-label="Featured builds">
@@ -43,6 +44,7 @@
           <button type="button" class="prompt-tabs__tab" role="tab" id="tab-digitaltwins" data-prompt-key="digitaltwins" aria-selected="false">Digital Twins</button>
           <button type="button" class="prompt-tabs__tab" role="tab" id="tab-agentvetter" data-prompt-key="agentvetter" aria-selected="false">AgentVetter</button>
           <button type="button" class="prompt-tabs__tab" role="tab" id="tab-extract" data-prompt-key="extract" aria-selected="false">Extract</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-hubs" data-prompt-key="hubs" aria-selected="false">Learning hubs</button>
           <button type="button" class="prompt-tabs__tab" role="tab" id="tab-github" data-prompt-key="github" aria-selected="false">GitHub</button>
         </div>
         <div class="prompt-card" role="tabpanel" aria-labelledby="tab-halo">
@@ -68,7 +70,7 @@
           Five builds, each with its result up front. Open a card for the problem, the build and more links.
         </p>
         <div class="story-grid">
-          <article class="story-card">
+          <article class="story-card story-card--lead">
             <h3>Halo post-training competition</h3>
             <p class="story-tags" aria-label="Tags"><span class="tag">LLM</span> <span class="tag">Fine-tuning</span> <span class="tag">Evaluation</span></p>
             <p class="story-result">Accepted and submitted, but did not place. The page shares the self-reported results and the lessons for next time.</p>
@@ -108,7 +110,7 @@
               </p>
             </details>
           </article>
-          <article class="story-card">
+          <article class="story-card story-card--lead">
             <h3>Digital Twins: robot hackathon</h3>
             <p class="story-tags" aria-label="Tags"><span class="tag">Robotics / simulation</span> <span class="tag">Agents</span></p>
             <p class="story-result">Best recorded simulation score of 79.40 (team's own report). No final rank or real-arm result is claimed.</p>
@@ -166,7 +168,7 @@
           <article class="story-card story-card--wide" id="hubs">
             <h3>Learning hubs</h3>
             <p class="story-tags" aria-label="Tags"><span class="tag">LLM</span></p>
-            <p class="story-result">Superlinked SIE v1.5, Doubleword v5.1, and Modal v1 — with cost calculators and model catalogues — plus a fourth hub carrying the AgentVetter security integration those decisions fed into.</p>
+            <p class="story-result">Superlinked SIE v1.5, Doubleword v5.1, and Modal v1, with cost calculators and model catalogues, plus a fourth hub carrying the AgentVetter security integration those decisions fed into.</p>
             <p class="story-actions">
               <a class="button button--primary" href="demos/superlinked-sie-learning-hub/">Superlinked SIE</a>
               <a class="button button--primary" href="demos/agentvetter-learning-hub/">AgentVetter &amp; security</a>
@@ -178,7 +180,7 @@
               <dl class="story-bits">
                 <div><dt>Why</dt><dd>Every build here runs on someone else's platform. Choosing one, and knowing what it costs, means reading its docs properly rather than skimming a quickstart.</dd></div>
                 <div><dt>Problem</dt><dd>Vendor docs drift and contradict themselves, and older tutorials keep teaching APIs that have been renamed or removed. A skim tells you nothing about what is still true.</dd></div>
-                <div><dt>Built</dt><dd>Four interactive hubs — dated and version-pinned, built from full docs reads, with each claim marked verified, corrected, or unconfirmed, and a docs audit naming where the docs disagree with themselves.</dd></div>
+                <div><dt>Built</dt><dd>Four interactive hubs: dated and version-pinned, built from full docs reads, with each claim marked verified, corrected, or unconfirmed, and a docs audit naming where the docs disagree with themselves.</dd></div>
               </dl>
             </details>
           </article>
@@ -188,7 +190,7 @@
       <div class="hero-action-strip">
         <div class="copy-strip">
           <button type="button" class="copy-strip__btn" data-copy-prompt id="copy-prompt-btn">
-            <span class="copy-strip__icon" aria-hidden="true">⎘</span>
+            <svg class="copy-strip__icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
             <span data-copy-label>Copy site prompt</span>
           </button>
         </div>
@@ -232,7 +234,7 @@
           <span class="spotlight-kind">Win</span>
           <div class="spotlight-body">
             <p class="spotlight-title">UK AI Agent Lab · Imperial × Google DeepMind</p>
-            <p class="spotlight-detail">Winner — Track 1 · Self-Improving Research Team (with Shritesh Jamulkar)</p>
+            <p class="spotlight-detail">Winner: Track 1 · Self-Improving Research Team (with Shritesh Jamulkar)</p>
             <a class="spotlight-link" href="https://github.com/neomatrix369/self-improving-teams" rel="noopener">GitHub repo</a>
             ·
             <a class="spotlight-link" href="https://lnkd.in/p/e93UGCsW" rel="noopener">LinkedIn post</a>
@@ -242,7 +244,7 @@
           <span class="spotlight-kind">Win</span>
           <div class="spotlight-body">
             <p class="spotlight-title">Agent vs Wall Street · AI Tinkerers London</p>
-            <p class="spotlight-detail">2nd — Accuracy Track · Winner — Social Media Track (with Devansh Karia &amp; Jack Marshall)</p>
+            <p class="spotlight-detail">2nd, Accuracy Track · Winner, Social Media Track (with Devansh Karia &amp; Jack Marshall)</p>
             <a class="spotlight-link" href="https://lnkd.in/p/emeGxSe4" rel="noopener">LinkedIn post</a>
           </div>
         </li>
@@ -250,18 +252,18 @@
       <details class="story-more">
         <summary>More repositories</summary>
         <ul class="hero-links-list">
-          <li><a href="https://github.com/neomatrix369/awesome-ai-ml-dl" rel="noopener"><strong>awesome-ai-ml-dl</strong></a> <span>Curated AI/ML/DL resources · 1.7k★</span></li>
-          <li><a href="https://github.com/neomatrix369/rag-params-finder" rel="noopener"><strong>rag-params-finder</strong></a> <span>RAG parameter sweep: embeddings × chunking × retrieval · 22★</span></li>
+          <li><a href="https://github.com/neomatrix369/awesome-ai-ml-dl" rel="noopener"><strong>awesome-ai-ml-dl</strong></a> <span>Curated AI/ML/DL resources · 1.7k stars</span></li>
+          <li><a href="https://github.com/neomatrix369/rag-params-finder" rel="noopener"><strong>rag-params-finder</strong></a> <span>RAG parameter sweep: embeddings × chunking × retrieval · 22 stars</span></li>
           <li><a href="https://github.com/neomatrix369/falsifybench" rel="noopener"><strong>falsifybench</strong></a> <span>Adversarial falsification benchmark for science &amp; engineering agents</span></li>
-          <li><a href="https://github.com/neomatrix369/AIE7-Demo-Day-Project" rel="noopener"><strong>RagCheck</strong></a> <span>Proactive RAG corpus quality assessment · 12★</span></li>
-          <li><a href="https://github.com/neomatrix369/awesome-graal" rel="noopener"><strong>awesome-graal</strong></a> <span>GraalVM &amp; Truffle resource list · 368★</span></li>
+          <li><a href="https://github.com/neomatrix369/AIE7-Demo-Day-Project" rel="noopener"><strong>RagCheck</strong></a> <span>Proactive RAG corpus quality assessment · 12 stars</span></li>
+          <li><a href="https://github.com/neomatrix369/awesome-graal" rel="noopener"><strong>awesome-graal</strong></a> <span>GraalVM &amp; Truffle resource list · 368 stars</span></li>
         </ul>
       </details>
     </section>
 
     <section id="pages">
       <h2 class="section-title">Browse builds &amp; pages</h2>
-      <p class="section-lead">Pick a card below — interactive builds open in the browser; static pages are project summaries and guides. Cards are grouped by project family (tag on the left).</p>
+      <p class="section-lead">Pick a card below: interactive builds open in the browser; static pages are project summaries and guides. Cards are grouped by project family (tag on the left).</p>
       <details class="story-more" open>
         <summary>All pages, demos and reports</summary>
         <div class="page-grid" data-page-grid aria-live="polite"></div>
@@ -281,7 +283,7 @@
   <script>
     (function () {
       const PROMPT =
-        "Explore https://neomatrix369.github.io — live benchmarks, explorers, and systems for the Halo competition, Laguna py-bug-trace, Digital Twins robotics, AgentVetter, and doc extract. Profile: https://github.com/neomatrix369";
+        "Explore https://neomatrix369.github.io: live benchmarks, explorers, and systems for the Halo competition, Laguna py-bug-trace, Digital Twins robotics, AgentVetter, and doc extract. Profile: https://github.com/neomatrix369";
       const copyBtn = document.getElementById("copy-prompt-btn");
       const copyLabel = copyBtn && copyBtn.querySelector("[data-copy-label]");
       if (copyBtn) {
