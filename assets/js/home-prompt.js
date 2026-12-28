@@ -141,6 +141,7 @@
     tabs.forEach(function (t) {
       const on = t.getAttribute("data-prompt-key") === key;
       t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
     });
     if (!fromAuto) {
       clearTimers();
@@ -148,9 +149,27 @@
     typePrompt(key);
   }
 
-  tabs.forEach(function (tab) {
+  tabs.forEach(function (tab, index) {
     tab.addEventListener("click", function () {
       activate(tab.getAttribute("data-prompt-key"), false);
+    });
+    tab.addEventListener("keydown", function (event) {
+      let target = null;
+      if (event.key === "ArrowRight") {
+        target = tabs[(index + 1) % tabs.length];
+      } else if (event.key === "ArrowLeft") {
+        target = tabs[(index - 1 + tabs.length) % tabs.length];
+      } else if (event.key === "Home") {
+        target = tabs[0];
+      } else if (event.key === "End") {
+        target = tabs[tabs.length - 1];
+      }
+      if (!target) {
+        return;
+      }
+      event.preventDefault();
+      target.focus();
+      activate(target.getAttribute("data-prompt-key"), false);
     });
   });
 
