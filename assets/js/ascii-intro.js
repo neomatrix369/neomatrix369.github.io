@@ -29,7 +29,7 @@
   ];
 
   const TITLE_TARGET = "mani · neomatrix369";
-  const FOOTER_LINE = "extraction benchmarks · hackathons · building in public · UK";
+  const FOOTER_LINE = "graalvm · extraction benchmarks · hackathons · building in public · UK";
 
   function introMode() {
     try {
