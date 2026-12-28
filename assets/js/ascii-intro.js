@@ -82,6 +82,8 @@
       position: fixed;
       inset: 0;
       z-index: 200000;
+      overflow-y: auto;
+      max-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -111,7 +113,7 @@
     }
     #nm-ascii-intro-boot {
       margin: 0 0 1rem;
-      min-height: 13.5em;
+      min-height: 14.5em;
       font-size: clamp(0.65rem, 1.85vw, 0.78rem);
       line-height: 1.55;
       color: #5c564c;
