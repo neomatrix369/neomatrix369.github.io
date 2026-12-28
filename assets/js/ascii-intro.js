@@ -19,7 +19,7 @@
   const BOOT_LINES = [
     "> AI engineer · evals · benchmarking · post-training · RL",
     "> java champion · 4× kaggle expert · software craftsperson",
-    "> awesome-ai-ml-dl · 1.7k★ · speaker · mentor · open source",
+    "> awesome-ai-ml-dl · speaker · mentor · open source",
     "> certified · production systems",
     "> RAG / LLMs · rag-params-finder · RagCheck · evaluation",
     "> agentvetter · security scan for AI skills and MCP servers · NLP",
