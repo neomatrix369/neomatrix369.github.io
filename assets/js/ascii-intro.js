@@ -18,11 +18,11 @@
   // Blend: AI/ML engineer impact + profile/repos including AgentVetter & rag-params-finder.
   const BOOT_LINES = [
     "> AI engineer · evals · benchmarking · post-training · RL",
+    "> java champion · 4× kaggle expert · software craftsperson",
+    "> awesome-ai-ml-dl · 1.7k★ · speaker · mentor · open source",
     "> certified · production systems",
     "> RAG / LLMs · rag-params-finder · RagCheck · evaluation",
     "> agentvetter · security & quality scanning · NLP",
-    "> java champion · 4× kaggle expert · software craftsperson",
-    "> awesome-ai-ml-dl · 1.7k★ · speaker · mentor · open source",
     "> py-bug-trace · 12th of 29 · 2nd on the hardest level",
     "> halo · digital twins · hackathon builds",
     "> 1st place · Reinvent the Wheel: A Tools for Science Hack",
