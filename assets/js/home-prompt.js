@@ -48,7 +48,7 @@
     github: {
       text: "awesome-ai-ml-dl: curated AI and ML resources on GitHub",
       href: "https://github.com/neomatrix369/awesome-ai-ml-dl",
-      hint: "Also RagCheck, awesome-graal, and more",
+      hint: "Also RagCheck, awesome-ai-ml-dl, and more",
       tabId: "tab-github",
     },
   };
