@@ -28,7 +28,7 @@
       tabId: "tab-digitaltwins",
     },
     agentvetter: {
-      text: "AgentVetter dashboard: scan and block for Claude Code",
+      text: "AgentVetter dashboard: security scan for AI skills and MCP servers",
       href: "demos/agentvetter-dashboard/",
       hint: "Built at the Frontline hackathon in London",
       tabId: "tab-agentvetter",
