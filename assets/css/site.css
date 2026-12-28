@@ -1082,3 +1082,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, .prompt-tabs__tab:
 
 .story-bits--why { margin: 0; }
 .story-label { display: block; margin-bottom: 0.15rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+
+.win-banner { margin: 1.5rem 0; padding: 1.25rem 1.5rem; background: var(--bg-surface); border: 1px solid var(--cta); border-left: 6px solid var(--cta); border-radius: 12px; }
+.win-banner__badge { display: inline-block; margin: 0 0 0.4rem; padding: 0.2rem 0.65rem; background: var(--text-primary); color: var(--bg-base); border-radius: 999px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.win-banner__title { margin: 0 0 0.5rem; font-family: var(--font-display, 'Fraunces', serif); font-size: 1.5rem; }
+.win-banner__text { margin: 0 0 0.9rem; color: var(--text-secondary); }
