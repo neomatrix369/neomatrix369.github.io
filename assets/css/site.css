@@ -1079,3 +1079,6 @@ body.site-home > .site-header {
 .story-card--lead .story-result { font-size: 1.0625rem; }
 .story-more > summary { padding-block: 0.7rem; }
 a:focus-visible, button:focus-visible, summary:focus-visible, .prompt-tabs__tab:focus-visible { outline: 2px solid var(--cta-ink); outline-offset: 2px; border-radius: 4px; }
+
+.story-bits--why { margin: 0; }
+.story-label { display: block; margin-bottom: 0.15rem; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
