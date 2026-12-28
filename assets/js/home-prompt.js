@@ -180,6 +180,9 @@
       activate(tab.getAttribute("data-prompt-key"), false);
     });
     tab.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+        return;
+      }
       let target = null;
       if (event.key === "ArrowRight") {
         target = tabs[(index + 1) % tabs.length];
