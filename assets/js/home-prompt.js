@@ -63,6 +63,24 @@
 
   let typeTimer = null;
   let holdTimer = null;
+  let holding = false;
+
+  root.addEventListener("focusin", function () {
+    holding = true;
+  });
+  root.addEventListener("focusout", function (event) {
+    if (!root.contains(event.relatedTarget)) {
+      holding = false;
+    }
+  });
+  if (panel) {
+    panel.addEventListener("mouseenter", function () {
+      holding = true;
+    });
+    panel.addEventListener("mouseleave", function () {
+      holding = false;
+    });
+  }
 
   function clearTimers() {
     if (typeTimer) {
@@ -124,14 +142,22 @@
       if (caretEl) {
         caretEl.classList.add("is-done");
       }
-      holdTimer = window.setTimeout(function () {
-        const keys = Object.keys(PROMPTS);
-        const next = keys[(keys.indexOf(key) + 1) % keys.length];
-        activate(next, true);
-      }, 4200);
+      scheduleNext(key);
     }
 
     tick();
+  }
+
+  function scheduleNext(key) {
+    holdTimer = window.setTimeout(function () {
+      if (holding) {
+        scheduleNext(key);
+        return;
+      }
+      const keys = Object.keys(PROMPTS);
+      const next = keys[(keys.indexOf(key) + 1) % keys.length];
+      activate(next, true);
+    }, 4200);
   }
 
   function activate(key, fromAuto) {
