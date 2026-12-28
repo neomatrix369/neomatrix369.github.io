@@ -63,22 +63,28 @@
 
   let typeTimer = null;
   let holdTimer = null;
-  let holding = false;
+  let focusHeld = false;
+  let hoverHeld = false;
 
   root.addEventListener("focusin", function () {
-    holding = true;
+    focusHeld = true;
   });
   root.addEventListener("focusout", function (event) {
     if (!root.contains(event.relatedTarget)) {
-      holding = false;
+      focusHeld = false;
     }
   });
+  window.addEventListener("blur", function () {
+    focusHeld = false;
+  });
   if (panel) {
-    panel.addEventListener("mouseenter", function () {
-      holding = true;
+    panel.addEventListener("pointerenter", function (event) {
+      if (event.pointerType === "mouse") {
+        hoverHeld = true;
+      }
     });
-    panel.addEventListener("mouseleave", function () {
-      holding = false;
+    panel.addEventListener("pointerleave", function () {
+      hoverHeld = false;
     });
   }
 
@@ -150,7 +156,7 @@
 
   function scheduleNext(key) {
     holdTimer = window.setTimeout(function () {
-      if (holding) {
+      if (focusHeld || hoverHeld) {
         scheduleNext(key);
         return;
       }
