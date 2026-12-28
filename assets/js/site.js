@@ -2,6 +2,26 @@
 // must match pages/manifest.json; the child lists are deliberately condensed.
 const FALLBACK_PAGES = [
   {
+    title: "Halo competition",
+    tag: "competition",
+    description: "Post-training entry on White Circle's Halo: results and lessons.",
+    kind: "group",
+    children: [
+      {
+        title: "Project page",
+        description: "What we learned and the self-reported results.",
+        href: "pages/halo-competition.html",
+        kind: "static",
+      },
+      {
+        title: "Post-mortem report",
+        description: "Facts, rubric, gaps, plan for next time.",
+        href: "demos/halo-postmortem/",
+        kind: "interactive",
+      },
+    ],
+  },
+  {
     title: "py-bug-trace · Laguna eval",
     description: "Poolside Laguna hackathon benchmark — hosted from HF laguna-eval-experiments.",
     kind: "group",
@@ -25,6 +45,18 @@ const FALLBACK_PAGES = [
         kind: "static",
       },
     ],
+  },
+  {
+    title: "Digital Twins · Reality Check",
+    description: "Robotics hackathon: camera-based policy for a UR12e arm in simulation.",
+    href: "pages/digital-twins-reality-check.html",
+    kind: "static",
+  },
+  {
+    title: "AgentVetter dashboard",
+    description: "FolderGate-style security and quality scanning dashboard.",
+    href: "demos/agentvetter-dashboard/",
+    kind: "interactive",
   },
   {
     title: "UK Charity Doc Extract",
@@ -52,42 +84,10 @@ const FALLBACK_PAGES = [
     ],
   },
   {
-    title: "Digital Twins · Reality Check",
-    description: "Robotics hackathon: camera-based policy for a UR12e arm in simulation.",
-    href: "pages/digital-twins-reality-check.html",
-    kind: "static",
-  },
-  {
-    title: "Halo competition",
-    tag: "competition",
-    description: "Post-training entry on White Circle's Halo: results and lessons.",
-    kind: "group",
-    children: [
-      {
-        title: "Project page",
-        description: "What we learned and the self-reported results.",
-        href: "pages/halo-competition.html",
-        kind: "static",
-      },
-      {
-        title: "Post-mortem report",
-        description: "Facts, rubric, gaps, plan for next time.",
-        href: "demos/halo-postmortem/",
-        kind: "interactive",
-      },
-    ],
-  },
-  {
     title: "Projects",
     description: "13 open source repos & benchmarks — AgentVetter, SIE, rag-params-finder, FalsifyBench, Self-Improving Teams, RagCheck, and more.",
     href: "pages/projects.html",
     kind: "static",
-  },
-  {
-    title: "AgentVetter dashboard",
-    description: "FolderGate-style security and quality scanning dashboard.",
-    href: "demos/agentvetter-dashboard/",
-    kind: "interactive",
   },
   {
     title: "Claude Code concept map",
