@@ -10,7 +10,7 @@
 
   const PROMPTS = {
     extract: {
-      text: "Charity doc-extract playground — 122 scored runs and heatmaps",
+      text: "Charity doc-extract playground — 209 scored runs and heatmaps",
       href: "demos/playgroup-202602-docextract/",
       hint: "Latest snapshot plus historic versions",
       tabId: "tab-extract",

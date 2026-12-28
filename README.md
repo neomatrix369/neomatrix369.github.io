@@ -10,10 +10,14 @@ Static GitHub Pages site for standalone HTML, live benchmarks, explorers, and sy
 |------|-----|
 | Home — all builds & pages | https://neomatrix369.github.io/ |
 | Projects hub (AgentVetter, SIE, rag-params-finder, …) | https://neomatrix369.github.io/pages/projects.html |
+| Digital Twins — Reality Check robotics hackathon | https://neomatrix369.github.io/pages/digital-twins-reality-check.html |
+| Halo competition — results and lessons | https://neomatrix369.github.io/pages/halo-competition.html |
+| Halo competition — post-mortem report | https://neomatrix369.github.io/demos/halo-postmortem/ |
 | Doc extract — project write-up | https://neomatrix369.github.io/pages/playgroup-202602-docextract.html |
 | Doc extract — playground archive (33 snapshots) | https://neomatrix369.github.io/demos/playgroup-202602-docextract/ |
 | Doc extract — Doubleword guide | https://neomatrix369.github.io/demos/playgroup-202602-docextract/extractor-all-doubleword.html |
 | Learning hub — Superlinked SIE | https://neomatrix369.github.io/demos/superlinked-sie-learning-hub/ |
+| Learning hub — AgentVetter & security | https://neomatrix369.github.io/demos/agentvetter-learning-hub/ |
 | Learning hub — Doubleword | https://neomatrix369.github.io/demos/doubleword-learning-hub/ |
 | Learning hub — Modal | https://neomatrix369.github.io/demos/modal-learning-hub/ |
 | Laguna py-bug-trace — project page | https://neomatrix369.github.io/pages/laguna-py-bug-trace.html |

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lessons and results from a Halo post-training competition entry.">
+  <title>Halo competition · Lessons from post-training</title>
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .content { max-width: 52rem; }
+    .content h1 { margin-top: 0; font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.25rem); }
+    .content h2 { margin: 2rem 0 0.75rem; font-family: var(--font-display); font-size: 1.25rem; }
+    .content p, .content li { color: var(--text-secondary); }
+    .content ul, .content ol { padding-left: 1.25rem; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.5rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 2rem; }
+    .table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid var(--border-subtle); border-radius: var(--radius); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    table.data th, table.data td { padding: 0.55rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    table.data th { background: var(--bg-elevated); font-weight: 600; }
+    .callout { margin: 1.25rem 0; padding: 1rem 1.125rem; border-left: 3px solid var(--cta); background: var(--bg-surface); border-radius: 0 var(--radius) var(--radius) 0; color: var(--text-secondary); }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../">neomatrix369 <small>github.io</small></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="../">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="https://github.com/neomatrix369/halo/tree/ft-mistral" rel="noopener">GitHub repo</a>
+    </nav>
+  </header>
+  <main class="site-main content">
+    <p><span class="tag">post-training</span> <span class="tag tag--interactive">halo competition</span></p>
+    <h1>Halo competition: what we learned</h1>
+    <dl class="story-bits">
+      <div><dt>Why</dt><dd>Can a small amount of training help a language model predict what Python programs print?</dd></div>
+      <div><dt>Built</dt><dd>Mani fine-tuned a Mistral model using 15 Python programs with answers checked by execution.</dd></div>
+      <div><dt>Result</dt><dd>The entry was accepted and submitted but did not place. Scores improved on reused checks, but a fresh sealed set exposed a gap.</dd></div>
+      <div><dt>Lesson</dt><dd>Build varied examples and a way to check answers, then prove improvement on unseen problems before claiming success.</dd></div>
+    </dl>
+    <div class="meta-row"><span class="tag">ft-mistral</span> <span class="tag">Modal best-use</span> <span class="tag">December 2026</span></div>
+    <div class="cta-row">
+      <a class="button button--primary" href="../demos/halo-postmortem/">Read the full post-mortem</a>
+      <a class="button" href="https://github.com/neomatrix369/halo/tree/ft-mistral" rel="noopener">Explore the GitHub fork</a>
+    </div>
+    <div class="callout"><strong>What the numbers can and cannot say:</strong> These are self-reported experiments, not official judge scores. There was no organiser feedback or score; the reasons the entry did not place are inferences, not established findings.</div>
+    <h2>The experiment</h2>
+    <p>The entry used <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> with LoRA supervised fine-tuning to predict exact Python standard output. It entered the Mistral post-training track and the Modal best-use track. The <a href="https://whitecircle.com/halo/competition/submissions" rel="noopener">submission listing</a> and <a href="https://huggingface.co/spaces/neomatrix369/python-output-precisely" rel="noopener">entry write-up</a> are the sources for the entry; the <a href="../demos/halo-postmortem/">post-mortem</a> collects the evidence and its limits.</p>
+    <h2>Results: familiar checks versus new problems</h2>
+    <p>Self-reported exact stdout matches. Development examples were used to select versions. Evaluation used seeds 17, 29 and 43 unless noted; the sealed set was run once, with no base-model run. Small sets and reused selection panels limit the conclusions.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Evaluation results, scrollable"><table class="data" aria-label="Self-reported evaluation results"><thead><tr><th scope="col">Split</th><th scope="col">Base</th><th scope="col">Tuned</th><th scope="col">Change</th></tr></thead><tbody>
+          <tr><td>Development (used to select)</td><td>0/6</td><td>6/6</td><td>+100 pp</td></tr>
+          <tr><td>Regression (headline)</td><td>0/8</td><td>5/8</td><td>+62.5 pp</td></tr>
+          <tr><td>Original diagnostics</td><td>0/12</td><td>4/12</td><td>+33.3 pp</td></tr>
+          <tr><td>Matched study (base vs v0.4.1, run during the v0.4.4 investigation)</td><td>2/12</td><td>3/12</td><td>+8.3 pp</td></tr>
+          <tr><td>Base-correct retention</td><td>22/22</td><td>22/22</td><td>0</td></tr>
+          <tr><td>Sealed final (one pass, seed 17)</td><td>no run</td><td>0/6</td><td>no comparison</td></tr>
+    </tbody></table></div>
+    <p>The 0 to 0.625 headline is 0/8 to 5/8 on the regression set; it does not establish a gain on unseen programs.</p>
+    <h2>Version history</h2>
+    <p>Self-reported checkpoints from the post-mortem; a dash means no value was listed. Fresh diagnostics and the sealed set are different tests. Later 30-row variants reached 0–2/12 on fresh diagnostics: more rows alone did not establish a reliable fresh-set gain.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Version history, scrollable"><table class="data" aria-label="Self-reported version history"><thead><tr><th scope="col">Version</th><th scope="col">Training rows</th><th scope="col">Dev</th><th scope="col">Regression</th><th scope="col">Fresh / other</th></tr></thead><tbody>
+          <tr><td>v0.1</td><td>12</td><td>4/6</td><td>3/8</td><td>—</td></tr>
+          <tr><td>v0.2</td><td>—</td><td>4/6</td><td>4/8</td><td>—</td></tr>
+          <tr><td>v0.3</td><td>—</td><td>6/6</td><td>4/8</td><td>sealed 0/6</td></tr>
+          <tr><td>v0.4</td><td>—</td><td>5/6</td><td>5/8</td><td>—</td></tr>
+          <tr><td>v0.4.1 (selected)</td><td>15</td><td>6/6</td><td>5/8</td><td>sealed 0/6</td></tr>
+          <tr><td>v0.4.2</td><td>19</td><td>—</td><td>5/8</td><td>diagnostics 3/12</td></tr>
+          <tr><td>v0.4.3</td><td>15</td><td>—</td><td>5/8</td><td>0/12</td></tr>
+          <tr><td>v0.4.4</td><td>30</td><td>—</td><td>4/8</td><td>0/12</td></tr>
+          <tr><td>v0.4.8</td><td>30</td><td>—</td><td>—</td><td>0/12; protected 19/20</td></tr>
+          <tr><td>v0.4.9</td><td>30</td><td>—</td><td>—</td><td>0/12; protected 17/20</td></tr>
+          <tr><td>v0.4.10</td><td>30</td><td>—</td><td>—</td><td>1/12; protected 19/20</td></tr>
+          <tr><td>v0.4.11</td><td>30</td><td>—</td><td>—</td><td>2/12; protected 19/20</td></tr>
+    </tbody></table></div>
+    <h2>A reusable playbook</h2>
+    <ol>
+      <li>Choose a real user and a useful task. Build a generator for varied examples and check answers by execution.</li>
+      <li>Separate training, development and sealed tests before tuning. Compare the base and tuned model on genuinely fresh examples and check general skills.</li>
+      <li>Make the submission easy to reproduce. Show a usable demo and keep the evidence and limitations clear.</li>
+      <li>Check deadlines and freeze watched repositories before cutoff; export and review agent trajectories early if the rules require them.</li>
+    </ol>
+    <p>These are proposed improvements, not proven fixes: increasing the training set from 15 to 30 rows alone did not resolve the fresh-example problem.</p>
+    <h2>Deadline and submission risks</h2>
+    <p>The post-mortem records a cutoff of 13 December at 11:59 p.m. Pacific (14 December, 07:59 UTC). The submissions page recorded a commit after that cutoff. Which commit judges used, and whether timing affected the outcome, are unknown. There were no submitted trajectories at cutoff. The submissions page lists no video, and its demo field leads to a Modal job page rather than an interactive demo. See the <a href="../demos/halo-postmortem/">post-mortem</a> for evidence and confidence levels.</p>
+    <h2>Competition and sponsor tracks</h2>
+    <p>White Circle’s <a href="https://whitecircle.com/halo/competition" rel="noopener">competition page</a> lists the event as 1–13 December and $250,000 in cash prizes. The Mistral post-training track focused on improving a Mistral model; Modal’s best-use track focused on an interesting use of its platform. The post-mortem describes other partner tracks and separates the authors’ suggestions from official criteria.</p>
+    <h2>About Halo and sources</h2>
+    <p><a href="https://github.com/whitecircle/halo" rel="noopener">Halo</a> is White Circle’s open-source framework for training language and multimodal models. It supports pre-training, supervised fine-tuning, preference optimisation and asynchronous multi-turn reinforcement learning, alongside distributed training techniques. Mani’s <a href="https://github.com/neomatrix369/halo" rel="noopener">repository</a> is a fork of White Circle’s upstream project, which is released under the <a href="https://github.com/whitecircle/halo/blob/main/LICENSE" rel="noopener">Halo License</a> (Apache 2.0 with supplemental terms). Credit to White Circle and its contributors.</p>
+    <p>More: <a href="https://whitecircle.com/research/halo" rel="noopener">Halo research</a> · <a href="https://whitecircle.com/halo/docs" rel="noopener">documentation</a> · <a href="https://pypi.org/project/whitehalo/" rel="noopener">whitehalo on PyPI</a>.</p>
+  </main>
+  <footer class="site-footer"><p>Post-mortem based on the public submission and entry write-up · Halo by <a href="https://github.com/whitecircle/halo" rel="noopener">White Circle</a></p></footer>
+  <script src="../assets/js/social-bar.js"></script>
+</body>
+</html>

@@ -40,7 +40,11 @@ fi
 
 SRC="$AGENTVETTER_ROOT/prototypes/dc-dashboard"
 DEST="$PAGES_ROOT/demos/agentvetter-dashboard"
-JS_MODULES=(support.js agentvetter-data.js agentvetter-live.js agentvetter-realtime.js agentvetter-status.js)
+JS_MODULES=(support.js)
+for f in "$SRC"/agentvetter-*.js; do
+  name="$(basename "$f")"
+  [[ "$name" == agentvetter-dashboard.config*.js ]] || JS_MODULES+=("$name")
+done
 
 [[ -f "$SRC/AgentVetter.dc.html" ]] || { echo "ERROR: missing $SRC/AgentVetter.dc.html" >&2; exit 1; }
 mkdir -p "$DEST"
