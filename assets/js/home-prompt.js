@@ -63,6 +63,30 @@
 
   let typeTimer = null;
   let holdTimer = null;
+  let focusHeld = false;
+  let hoverHeld = false;
+
+  root.addEventListener("focusin", function () {
+    focusHeld = true;
+  });
+  root.addEventListener("focusout", function (event) {
+    if (!root.contains(event.relatedTarget)) {
+      focusHeld = false;
+    }
+  });
+  window.addEventListener("blur", function () {
+    focusHeld = false;
+  });
+  if (panel) {
+    panel.addEventListener("pointerenter", function (event) {
+      if (event.pointerType === "mouse") {
+        hoverHeld = true;
+      }
+    });
+    panel.addEventListener("pointerleave", function () {
+      hoverHeld = false;
+    });
+  }
 
   function clearTimers() {
     if (typeTimer) {
@@ -124,14 +148,22 @@
       if (caretEl) {
         caretEl.classList.add("is-done");
       }
-      holdTimer = window.setTimeout(function () {
-        const keys = Object.keys(PROMPTS);
-        const next = keys[(keys.indexOf(key) + 1) % keys.length];
-        activate(next, true);
-      }, 4200);
+      scheduleNext(key);
     }
 
     tick();
+  }
+
+  function scheduleNext(key) {
+    holdTimer = window.setTimeout(function () {
+      if (focusHeld || hoverHeld) {
+        scheduleNext(key);
+        return;
+      }
+      const keys = Object.keys(PROMPTS);
+      const next = keys[(keys.indexOf(key) + 1) % keys.length];
+      activate(next, true);
+    }, 4200);
   }
 
   function activate(key, fromAuto) {
@@ -141,6 +173,7 @@
     tabs.forEach(function (t) {
       const on = t.getAttribute("data-prompt-key") === key;
       t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
     });
     if (!fromAuto) {
       clearTimers();
@@ -148,9 +181,30 @@
     typePrompt(key);
   }
 
-  tabs.forEach(function (tab) {
+  tabs.forEach(function (tab, index) {
     tab.addEventListener("click", function () {
       activate(tab.getAttribute("data-prompt-key"), false);
+    });
+    tab.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+        return;
+      }
+      let target = null;
+      if (event.key === "ArrowRight") {
+        target = tabs[(index + 1) % tabs.length];
+      } else if (event.key === "ArrowLeft") {
+        target = tabs[(index - 1 + tabs.length) % tabs.length];
+      } else if (event.key === "Home") {
+        target = tabs[0];
+      } else if (event.key === "End") {
+        target = tabs[tabs.length - 1];
+      }
+      if (!target) {
+        return;
+      }
+      event.preventDefault();
+      target.focus();
+      activate(target.getAttribute("data-prompt-key"), false);
     });
   });
 

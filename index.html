@@ -38,15 +38,15 @@
 
       <div class="prompt-stage" data-prompt-stage>
         <div class="prompt-tabs" role="tablist" aria-label="Featured builds">
-          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-halo" data-prompt-key="halo" aria-selected="true">Halo</button>
-          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-laguna" data-prompt-key="laguna" aria-selected="false">Laguna</button>
-          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-digitaltwins" data-prompt-key="digitaltwins" aria-selected="false">Digital Twins</button>
-          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-agentvetter" data-prompt-key="agentvetter" aria-selected="false">AgentVetter</button>
-          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-extract" data-prompt-key="extract" aria-selected="false">Extract</button>
-          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-hubs" data-prompt-key="hubs" aria-selected="false">Learning hubs</button>
-          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-github" data-prompt-key="github" aria-selected="false">GitHub</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-halo" data-prompt-key="halo" aria-selected="true" aria-controls="prompt-panel">Halo</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-laguna" data-prompt-key="laguna" aria-selected="false" aria-controls="prompt-panel">Laguna</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-digitaltwins" data-prompt-key="digitaltwins" aria-selected="false" aria-controls="prompt-panel">Digital Twins</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-agentvetter" data-prompt-key="agentvetter" aria-selected="false" aria-controls="prompt-panel">AgentVetter</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-extract" data-prompt-key="extract" aria-selected="false" aria-controls="prompt-panel">Extract</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-hubs" data-prompt-key="hubs" aria-selected="false" aria-controls="prompt-panel">Learning hubs</button>
+          <button type="button" class="prompt-tabs__tab" role="tab" id="tab-github" data-prompt-key="github" aria-selected="false" aria-controls="prompt-panel">GitHub</button>
         </div>
-        <div class="prompt-card" role="tabpanel" aria-labelledby="tab-halo">
+        <div class="prompt-card" role="tabpanel" id="prompt-panel" tabindex="0" aria-labelledby="tab-halo">
           <div class="prompt-card__query">
             <span class="prompt-card__mark" aria-hidden="true"></span>
             <p class="prompt-card__text">
@@ -74,6 +74,8 @@
           <a class="button" href="https://youtu.be/2D-3DKbywgo" rel="noopener">Watch the video</a>
           <a class="button" href="https://www.linkedin.com/posts/mani-sarkar_reinventthewheel-aiforscience-openscience-ugcPost-7518996143188643840-z4Ac/" rel="noopener">LinkedIn post</a>
           <a class="button" href="https://x.com/theNeomatrix369/status/2120496764428194046" rel="noopener">X post</a>
+          <a class="button" href="https://www.linkedin.com/posts/maxim-ivanov-tsenkov_aiforscience-scientificsoftware-hackathon-activity-7519395796363010048-pTGz" rel="noopener">Judges' post</a>
+          <a class="button" href="https://www.hridya.tech/projects/locus" rel="noopener">Locus write-up</a>
         </p>
       </aside>
 
@@ -124,7 +126,7 @@
               <div><dt>Problem</dt><dd>Sorting and fitting bolts, nuts and washers needs seeing, planning and careful arm moves, and hidden tasks with new phrasings made up 75% of the score.</dd></div>
               <div><dt>Built</dt><dd>A camera-based policy with a planner and scripted robot skills, tested on Modal against the organisers' simulator.</dd></div>
             </dl>
-            <p class="story-result"><span class="story-label">Result</span> Best recorded simulation score of 79.40 (team's own report). No final rank or real-arm result is claimed.</p>
+            <p class="story-result"><span class="story-label">Result</span> Best recorded simulation score of 79.40 (<a href="https://huggingface.co/spaces/digital-twins-rc/reality-check" rel="noopener">team's own report</a>). No final rank or real-arm result is claimed.</p>
             <p class="story-actions">
               <a class="button button--primary" href="pages/digital-twins-reality-check.html">Read the project</a>
             </p>
@@ -278,7 +280,7 @@
   </main>
 
   <footer class="site-footer">
-    <a href="https://neomatrix369.github.io/">neomatrix369.github.io</a> ·
+    <a href="https://neomatrix369.github.io/" rel="noopener">neomatrix369.github.io</a> ·
     <a href="https://github.com/neomatrix369/neomatrix369.github.io" rel="noopener">source on GitHub</a>
   </footer>
 

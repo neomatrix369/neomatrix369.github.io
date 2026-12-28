@@ -5,27 +5,31 @@
  */
 (function () {
   const STORAGE_KEY = "nm369_ascii_intro_seen";
-  const FORCE_PLAY_MS = 7000;
+  const FORCE_PLAY_MS = 12000;
   const FADE_MS = 750;
   const LINE_MS = 240;
   const DECRYPT_MS = 900;
   /** Extra time after boot + decrypt so readers can take in the banner. */
-  const READ_HOLD_MS = 2800;
+  const READ_HOLD_MS = 5000;
 
   const SCRAMBLE =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789<>{}[]|/\\_+*#";
 
   // Blend: AI/ML engineer impact + profile/repos including AgentVetter & rag-params-finder.
   const BOOT_LINES = [
-    "> AI / ML engineer · certified · production systems",
-    "> RAG / LLMs · rag-params-finder · RagCheck · evaluation",
-    "> agentvetter · security & quality scanning · NLP",
+    "> AI engineer · evals · benchmarking · post-training · RL",
     "> java champion · 4× kaggle expert · software craftsperson",
-    "> awesome-ai-ml-dl · 1.7k★ · speaker · mentor · open source",
+    "> awesome-ai-ml-dl · speaker · mentor · open source",
+    "> certified · production systems",
+    "> RAG / LLMs · rag-params-finder · RagCheck · evaluation",
+    "> agentvetter · security scan for AI skills and MCP servers · NLP",
+    "> py-bug-trace · 12th of 29 · 2nd on the hardest level",
+    "> halo · digital twins · hackathon builds",
+    "> 1st place · Reinvent the Wheel: A Tools for Science Hack",
   ];
 
   const TITLE_TARGET = "mani · neomatrix369";
-  const FOOTER_LINE = "graalvm · extraction benchmarks · building in public · UK";
+  const FOOTER_LINE = "graalvm · extraction benchmarks · hackathons · building in public · UK";
 
   function introMode() {
     try {
@@ -78,6 +82,8 @@
       position: fixed;
       inset: 0;
       z-index: 200000;
+      overflow-y: auto;
+      max-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -107,7 +113,7 @@
     }
     #nm-ascii-intro-boot {
       margin: 0 0 1rem;
-      min-height: 6.8em;
+      min-height: 14.5em;
       font-size: clamp(0.65rem, 1.85vw, 0.78rem);
       line-height: 1.55;
       color: #5c564c;
