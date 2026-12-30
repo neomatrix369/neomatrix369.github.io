@@ -32,3 +32,7 @@ The sheep action recordings come from [gSheep Yellow / Yogurt by Oliver B.](http
 Holiday visitors cross the scene occasionally. The Three Kings pause beneath the three named stars of [Orion’s Belt](https://www.mos.org/article/getting-know-orion-belt). Named Codex cameos use [official sprite sheets](https://persistent.oaistatic.com/codex/pets/v1/codex-spritesheet-v4.webp). The penguin costume scales with Wolly.
 
 On each London hour, Sound plays synthesized Westminster chimes and Big Ben’s hour strikes, followed by a quiet church bell. Tour includes a preview. [UK Parliament](https://www.parliament.uk/about/living-heritage/building/palace/big-ben/facts-figures/) describes the real bells.
+
+### Worldwide New Year fireworks relay
+
+From 10:00 UTC on 31 December 2026 to 11:00 UTC on 1 January 2027, the relay follows eleven representative locations from Kiritimati to American Samoa. Documented show runtimes set proportional display slots; an unavailable runtime uses the median known runtime as a schedule estimate so both ends of the inhabited time-zone range are represented. Fireworks and the matching country pennant appear with each city. The city/runtime references are in [wollyNewYearData.ts](src/wollyNewYearData.ts).
